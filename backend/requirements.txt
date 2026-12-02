@@ -1,0 +1,5 @@
+flask>=3.0
+pytest>=8.0
+# usados SOMENTE nos testes, para conferir os resultados do nosso Simplex
+scipy>=1.11
+numpy>=1.26
