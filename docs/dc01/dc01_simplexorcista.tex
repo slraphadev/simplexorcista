@@ -1,0 +1,319 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.3}
+
+\newcommand{\projeto}{\textsc{SimplexOrcista}}
+\newcommand{\figmalink}{https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y}
+
+\begin{document}
+
+% ------------------------------------------------------------------ CAPA
+\begin{titlepage}
+  \centering
+    {\bfseries
+  UNIVERSIDADE ESTADUAL DE MONTES CLAROS -- UNIMONTES\\
+  CENTRO DE CIÊNCIAS EXATAS E TECNOLÓGICAS -- CCET\\
+  DEPARTAMENTO DE CIÊNCIAS DA COMPUTAÇÃO -- DCC\\
+  CURSO DE BACHARELADO EM SISTEMAS DE INFORMAÇÃO\par}
+  \vspace{1.2cm}
+  {\large Disciplina: Pesquisa Operacional\par}
+  \vspace{0.5cm}
+  {\large Prof. Lenir de Abreu Júnior\par}
+  \vspace{3.5cm}
+  {\Huge\bfseries \projeto\par}
+  \vspace{0.6cm}
+  {\Large Resolvedor de Programação Linear pelo Método Simplex Tabular\par}
+  \vspace{1.2cm}
+  {\large Projeto Final da Disciplina -- Atividade Avaliativa 05\par}
+  {\large\bfseries Data de Controle 01\par}
+  \vfill
+  \begin{tabular}{l}
+    \textbf{Integrantes:} \\
+    Pedro Henrique Soares Veloso \\
+    Raphael Sales Lopes \emph{(responsável)} \\
+    Sarah Ribeiro Pereira \\
+    Victor Pereira Galiza \\
+  \end{tabular}
+  \vfill
+  {\large Montes Claros -- MG\\ Setembro de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------ 1
+\section{Apresentação}
+
+Este documento reúne os itens exigidos no 1º acompanhamento do Projeto Final:
+\begin{enumerate}
+  \item o nome do sistema;
+  \item as linguagens e tecnologias que serão utilizadas;
+  \item a divisão de tarefas de cada integrante, por área de atuação;
+  \item o design das telas do sistema na forma de \emph{wireframes}, com o
+        relacionamento (fluxo de navegação) entre elas.
+\end{enumerate}
+
+O sistema a ser desenvolvido resolve problemas de Programação Linear com
+características semelhantes às do problema radioterápico, utilizando o
+método Simplex em sua forma tabular, tendo o software TORA como referência.
+
+% ------------------------------------------------------------------ 2
+\section{Nome do sistema}
+
+\begin{center}
+  {\LARGE\bfseries \projeto}
+\end{center}
+
+O nome é um trocadilho com \emph{O Exorcista}: assim como um exorcista expulsa
+o que não deveria estar ali, o \projeto{} ``expulsa'' as soluções inviáveis e,
+a cada pivoteamento, afasta o modelo das soluções ruins até chegar à solução
+ótima.
+
+% ------------------------------------------------------------------ 3
+\section{Linguagens e tecnologias}
+
+Seguindo a recomendação da disciplina de utilizar tecnologias de desenvolvimento
+web, a equipe adotará a seguinte pilha:
+
+\begin{table}[H]
+\centering
+\caption{Linguagens e tecnologias do \projeto.}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+Camada & Tecnologias e finalidade \\
+\midrule
+Algoritmo / Back-end & \textbf{Python 3} -- implementação própria do Simplex tabular
+  (Big M e Duas Fases), Branch \& Bound para a solução inteira, arredondamento,
+  forma dual e detecção de solução múltipla. \textbf{NumPy} para as operações
+  matriciais e \texttt{fractions} para exibir valores exatos nas tabelas. \\
+API & \textbf{Flask} -- expõe o resolvedor como uma API REST (JSON) consumida pela interface. \\
+Front-end & \textbf{HTML5, CSS3 e JavaScript} -- telas de entrada do modelo, exibição
+  das tabelas Simplex iteração por iteração e navegação por abas. \\
+Visualização & \textbf{Plotly.js} -- região de viabilidade, curvas de nível, solução
+  ótima, pontos inteiros e soluções múltiplas em gráficos interativos. \\
+Testes & \textbf{pytest}; \textbf{SciPy} (\texttt{linprog}/\texttt{milp}) usado
+  \emph{apenas} para conferir os resultados do nosso algoritmo. \\
+Design e apresentação & \textbf{Figma} (wireframes e protótipo navegável),
+  ferramenta de slides para a apresentação oral. \\
+Documentação e versionamento & \textbf{\LaTeX{} (Overleaf)}, \textbf{Git} e \textbf{GitHub}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 4
+\section{Organização da equipe e divisão de tarefas}
+
+\begin{center}
+  \fbox{\parbox{0.9\textwidth}{\centering\large
+    \textbf{GRUPO -- Responsável: Raphael Sales Lopes}}}
+\end{center}
+
+\subsection*{Responsabilidades}
+
+\begin{itemize}
+  \item \textbf{Linguagens de programação}
+  \begin{itemize}
+    \item \textbf{Raphael Sales Lopes} -- Python para o \textbf{back-end e o algoritmo}:
+      Simplex tabular (Big M / Duas Fases), solução inteira ótima (Branch \& Bound),
+      solução inteira por arredondamento, forma tabular dual, identificação de
+      solução múltipla e API em Flask. Também coordena a equipe e integra as partes.
+    \item \textbf{Pedro Henrique Soares Veloso} -- HTML, CSS e JavaScript para o
+      \textbf{front-end}: formulário de entrada do modelo, validação dos dados,
+      exibição das tabelas Simplex iteração por iteração, navegação por abas e
+      integração com a API.
+    \item \textbf{Victor Pereira Galiza} -- JavaScript (Plotly.js) para a
+      \textbf{visualização}: plotagem da região de viabilidade, retas das
+      restrições, curvas de nível, identificação gráfica da solução ótima, dos
+      pontos inteiros e das soluções múltiplas.
+  \end{itemize}
+  \item \textbf{Diagramação e apresentação oral}
+  \begin{itemize}
+    \item \textbf{Sarah Ribeiro Pereira} -- \textbf{design e apresentação}: criação
+      dos wireframes e do protótipo no Figma, identidade visual da interface,
+      slides e roteiro da apresentação oral, e organização da documentação das
+      datas de controle.
+  \end{itemize}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Resumo das áreas de atuação.}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Integrante} & \textbf{Área} & \textbf{Principais entregas} \\
+\midrule
+Raphael Sales Lopes & Back-end / Algoritmo & Módulo Simplex em Python, inteira, dual, múltipla, API \\
+Pedro H. Soares Veloso & Front-end & Telas em HTML/CSS/JS e integração com a API \\
+Victor Pereira Galiza & Visualização & Gráficos da região viável e das curvas de nível \\
+Sarah Ribeiro Pereira & Design / Apresentação & Wireframes no Figma, slides e documentação \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 5
+\section{Design das telas (wireframes)}
+
+Os wireframes foram produzidos no Figma e estão disponíveis, com protótipo
+navegável (botões e abas ligados entre as telas), no link:
+
+\begin{center}
+  \url{https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y}
+\end{center}
+
+A Tabela~\ref{tab:req} relaciona cada requisito obrigatório e bônus do projeto
+à tela em que ele é atendido.
+
+\begin{table}[H]
+\centering
+\caption{Requisitos do projeto $\times$ telas do sistema.}
+\label{tab:req}
+\begin{tabularx}{\textwidth}{X l}
+\toprule
+\textbf{Requisito} & \textbf{Tela} \\
+\midrule
+Boa interface para o usuário & Todas \\
+Identificar a solução ótima algebricamente (tabela Simplex) & 03 -- Tabela Simplex \\
+Plotar a região de viabilidade e as curvas de nível & 04 -- Solução Gráfica \\
+Identificar a solução ótima graficamente & 04 -- Solução Gráfica \\
+Propor uma solução inteira ótima & 05 -- Soluções Inteiras \\
+Propor uma solução inteira por arredondamento & 05 -- Soluções Inteiras \\
+\emph{Bônus:} plotar graficamente uma solução inteira & 05 -- Soluções Inteiras \\
+\emph{Bônus:} solução na forma tabular dual & 06 -- Dual \& Múltipla \\
+\emph{Bônus:} identificar e gerar solução múltipla & 06 -- Dual \& Múltipla \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+\subsection{Fluxo de navegação entre as telas}
+
+A partir da tela inicial, o usuário cria ou carrega um modelo, informa os dados
+e aciona \emph{Resolver}. As telas de resultado (03 a 06) compartilham uma barra
+de abas, permitindo alternar livremente entre a visão algébrica, a gráfica, a
+inteira e a dual. A aba \emph{Modelo} e o botão \emph{Novo problema} retornam à
+entrada de dados.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{07-fluxo.png}
+  \caption{Fluxo de navegação do \projeto.}
+\end{figure}
+
+\newpage
+\subsection{Tela 01 -- Inicial}
+Apresenta o sistema e oferece três ações: criar um novo problema, carregar o
+exemplo do problema radioterápico ou abrir um modelo salvo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{01-inicial.png}
+  \caption{Wireframe da tela inicial.}
+\end{figure}
+
+\newpage
+\subsection{Tela 02 -- Entrada do Modelo}
+Permite escolher maximização ou minimização, a quantidade de variáveis e
+restrições, os coeficientes e o sinal de cada restrição ($\le$, $=$, $\ge$), o
+tratamento de restrições $\ge$ e $=$ (Big M ou Duas Fases) e as opções de
+integralidade, dual e solução múltipla. Uma pré-visualização mostra o modelo
+montado. Na imagem, o exemplo radioterápico está carregado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{02-modelo.png}
+  \caption{Wireframe da entrada do modelo.}
+\end{figure}
+
+\newpage
+\subsection{Tela 03 -- Tabela Simplex}
+Exibe a tabela Simplex de cada iteração, com navegação entre iterações e
+destaque para a coluna pivô, a linha pivô e o elemento pivô. O painel lateral
+explica o passo atual (variável que entra, variável que sai, teste da razão
+mínima e operações de linha), e a parte inferior mostra a solução básica e o
+status (ótima ou não).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{03-tabela.png}
+  \caption{Wireframe da tabela Simplex.}
+\end{figure}
+
+\newpage
+\subsection{Tela 04 -- Solução Gráfica}
+Plota a região de viabilidade, as retas das restrições, as curvas de nível da
+função objetivo (ajustáveis por um controle deslizante), o vetor gradiente e a
+solução ótima. O painel lateral controla as camadas visíveis e lista os
+vértices da região viável com o valor de $Z$ em cada um.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{04-grafico.png}
+  \caption{Wireframe da solução gráfica (valores ilustrativos).}
+\end{figure}
+
+\newpage
+\subsection{Tela 05 -- Soluções Inteiras}
+Compara a solução ótima contínua, a solução inteira ótima (Branch \& Bound) e a
+solução inteira por arredondamento, indicando quando o arredondamento é
+inviável e qual ajuste foi feito. O gráfico mostra os pontos inteiros da região
+viável, e a árvore de Branch \& Bound mostra os subproblemas, a solução
+incumbente e as podas.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{05-inteiras.png}
+  \caption{Wireframe das soluções inteiras (valores ilustrativos).}
+\end{figure}
+
+\newpage
+\subsection{Tela 06 -- Forma Dual e Solução Múltipla}
+Mostra o modelo primal ao lado do dual gerado automaticamente, a solução dual,
+a verificação da dualidade forte ($Z^* = W^*$) e os preços-sombra de cada
+restrição. Quando há solução ótima múltipla, o sistema alerta o usuário,
+destaca a aresta ótima no gráfico e gera as soluções alternativas pela
+combinação convexa $x(\lambda) = \lambda A + (1-\lambda) B$, com
+$0 \le \lambda \le 1$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{06-dual.png}
+  \caption{Wireframe da forma dual e da solução múltipla (valores ilustrativos).}
+\end{figure}
+
+% ------------------------------------------------------------------ 6
+\section{Próximos passos (até a Data de Controle 02 -- 27/10/2026)}
+
+\begin{itemize}
+  \item \textbf{Raphael (Back-end / Algoritmo):} Simplex tabular funcionando para
+        maximização e minimização com restrições $\le$, $=$ e $\ge$, registrando
+        todas as iterações; início do Branch \& Bound.
+  \item \textbf{Pedro (Front-end):} telas 01 e 02 implementadas em HTML/CSS/JS,
+        com validação dos dados de entrada e envio do modelo à API.
+  \item \textbf{Victor (Visualização):} protótipo em Plotly.js da região de
+        viabilidade, das retas das restrições e das curvas de nível para modelos com
+        duas variáveis.
+  \item \textbf{Sarah (Design / Apresentação):} evolução dos wireframes para
+        protótipo de média fidelidade no Figma (cores, tipografia e componentes) e
+        estrutura inicial dos slides (introdução, objetivo, materiais e metodologia).
+\end{itemize}
+
+\end{document}
