@@ -8,11 +8,6 @@ Prof. Lenir de Abreu Júnior.
 
 ## Equipe
 
-### Responsabilidades acadêmicas
-
-Divisão de responsabilidades da equipe, como analistas de sistemas: cada integrante responde
-por uma área (requisitos, decisões, validação e apresentação dela).
-
 | Integrante | Área de responsabilidade | Partes do sistema correspondentes |
 |---|---|---|
 | Raphael Sales Lopes *(responsável)* | Back-end / algoritmo; coordenação e documentação | `backend/`, `docs/` |
@@ -21,6 +16,45 @@ por uma área (requisitos, decisões, validação e apresentação dela).
 | Sarah Ribeiro Pereira | Design / apresentação | Figma, identidade visual (`frontend/css/`) e slides (`apresentacao/`) |
 
 Figma: https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
+
+## Funcionalidades
+
+- **Simplex tabular** para max/min com restrições ≤, = e ≥, por **Big M** (M simbólico) ou
+  **Duas Fases**, com frações exatas e todas as iterações (entra, sai, razões, pivô, operações de linha).
+- Detecção de solução **ilimitada**, **inviável** e **múltipla**; regra de Bland contra ciclagem.
+- **Soluções múltiplas**: vértices ótimos alternativos, raio ótimo e combinação convexa x = λA + (1 − λ)B.
+- **Forma dual** resolvida pelo Simplex tabular, com y*, W* e preços-sombra.
+- **Solução inteira** por Branch & Bound (profundidade, largura ou melhor limite) e por
+  **arredondamento**, com a árvore do B&B.
+- **Método gráfico** (2 variáveis): região viável, retas, curvas de nível, ótimo gráfico, pontos
+  inteiros viáveis, ótimo inteiro e candidatos do arredondamento.
+
+## Telas
+
+| Tela | Arquivo | Conteúdo |
+|---|---|---|
+| 01 | `index.html` | Início: novo problema, exemplo radioterápico, abrir modelo salvo |
+| 02 | `modelo.html` | Entrada e validação do modelo, resultado e tabela final |
+| 03 | `tabela.html` | Tabelas Simplex passo a passo com o pivô destacado |
+| 04 | `grafico.html` | Solução gráfica e solução inteira no gráfico |
+| 05 | `inteiras.html` | Branch & Bound, arredondamento e árvore |
+| 06 | `dual.html` | Forma dual e soluções múltiplas |
+
+## Arquitetura
+
+```
+navegador (HTML/CSS/JS + Plotly.js)
+      │  JSON
+      ▼
+API Flask (backend/app.py)
+  POST /api/resolver   → simplex.py       (Simplex tabular + soluções múltiplas)
+  POST /api/inteira    → branch_bound.py  (Branch & Bound + arredondamento)
+  POST /api/dual       → dual.py          (forma dual)
+  GET  /api/exemplos/radioterapico
+```
+
+O Flask também serve os arquivos de `frontend/`. O método gráfico é calculado no navegador
+(`geometria.js`) e comparado com os resultados da API.
 
 ## Como rodar
 
