@@ -1,0 +1,435 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.3}
+
+\newcommand{\projeto}{\textsc{SimplexOrcista}}
+\newcommand{\figmalink}{https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y}
+\newcommand{\slideslink}{https://www.figma.com/slides/MiMt5KsXeL9JFX2sLwtYiz}
+\newcommand{\repolink}{https://github.com/slraphadev/simplexorcista}
+\newcommand{\ok}{\textcolor{green!50!black}{\textbf{Concluída}}}
+\newcommand{\feito}{\textcolor{green!50!black}{$\checkmark$}}
+% figura com largura total e altura limitada (as capturas de tela são altas)
+\newcommand{\figura}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=#3\textheight,keepaspectratio]{#1}
+    \caption{#2}
+  \end{figure}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ CAPA
+\begin{titlepage}
+  \centering
+    {\bfseries
+  UNIVERSIDADE ESTADUAL DE MONTES CLAROS -- UNIMONTES\\
+  CENTRO DE CIÊNCIAS EXATAS E TECNOLÓGICAS -- CCET\\
+  DEPARTAMENTO DE CIÊNCIAS DA COMPUTAÇÃO -- DCC\\
+  CURSO DE BACHARELADO EM SISTEMAS DE INFORMAÇÃO\par}
+  \vspace{1.2cm}
+  {\large Disciplina: Pesquisa Operacional\par}
+  \vspace{0.5cm}
+  {\large Prof. Lenir de Abreu Júnior\par}
+  \vspace{3.5cm}
+  {\Huge\bfseries \projeto\par}
+  \vspace{0.6cm}
+  {\Large Resolvedor de Programação Linear pelo Método Simplex Tabular\par}
+  \vspace{1.2cm}
+  {\large Projeto Final da Disciplina -- Atividade Avaliativa 05\par}
+  {\large\bfseries Data de Controle 03\par}
+  \vfill
+  \begin{tabular}{l}
+    \textbf{Integrantes:} \\
+    Pedro Henrique Soares Veloso \\
+    Raphael Sales Lopes \emph{(responsável)} \\
+    Sarah Ribeiro Pereira \\
+    Victor Pereira Galiza \\
+  \end{tabular}
+  \vfill
+  {\large Montes Claros -- MG\\ Dezembro de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------ 1
+\section{Apresentação}
+
+Este documento comprova a evolução do \projeto{} em relação à Data de
+Controle 02. Na DC02 ficaram prontos o Simplex tabular (Big M e Duas Fases), a
+versão inicial do Branch \& Bound, a API em Flask, as telas 01 e 02, o protótipo
+do gráfico e o protótipo de média fidelidade no Figma. Ao final dela foram
+definidas as metas de cada integrante para a DC03.
+
+Aqui são apresentados:
+\begin{enumerate}
+  \item a situação dessas metas;
+  \item a evolução de cada área, com as evidências (código, telas, testes e Figma);
+  \item a organização do projeto no GitHub;
+  \item a conferência dos requisitos e bônus do enunciado;
+  \item a forma de executar e verificar o sistema.
+\end{enumerate}
+
+Com esta etapa, \textbf{todas as funcionalidades obrigatórias e os três bônus}
+estão implementados.
+
+% ------------------------------------------------------------------ 2
+\section{Situação das metas definidas na DC02}
+
+\begin{table}[H]
+\centering
+\caption{Metas da DC02 e situação na DC03.}
+\begin{tabularx}{\textwidth}{l X c c}
+\toprule
+\textbf{Integrante} & \textbf{Meta definida na DC02} & \textbf{Situação} & \textbf{Seção} \\
+\midrule
+Raphael & Solução inteira por arredondamento & \ok & \ref{sec:arred} \\
+Raphael & Forma tabular dual & \ok & \ref{sec:dual} \\
+Raphael & Geração das soluções múltiplas (combinação convexa) & \ok & \ref{sec:multipla} \\
+Raphael & Opções do Branch \& Bound & \ok & \ref{sec:opcoes} \\
+Pedro & Tela 03: tabela Simplex iteração por iteração, com destaque de linha, coluna e elemento pivô & \ok & \ref{sec:tela03} \\
+Pedro & Telas 05 e 06: inteiras, dual e múltipla & \ok & \ref{sec:tela05}, \ref{sec:tela06} \\
+Victor & Pontos inteiros no gráfico (bônus) & \ok & \ref{sec:inteirosgraf} \\
+Victor & Solução por arredondamento e árvore do B\&B & \ok & \ref{sec:arredgraf}, \ref{sec:arvore} \\
+Sarah & Slides de resultados e conclusão & \ok & \ref{sec:slides} \\
+Sarah & Revisar e ajustar a média fidelidade no Figma & \ok & \ref{sec:figma} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Além das metas, o projeto passou a ser versionado no GitHub, com uma branch e
+um \emph{pull request} por área (seção~\ref{sec:github}).
+
+% ------------------------------------------------------------------ 3
+\section{Back-end e algoritmo (Raphael Sales Lopes)}
+\label{sec:raphael}
+
+\subsection{Soluções ótimas múltiplas}
+\label{sec:multipla}
+
+Na DC02 o algoritmo só \emph{detectava} a solução múltipla (variável não básica
+com coeficiente zero na linha $Z$ ótima). Agora ele \textbf{gera} as soluções: a
+partir da tabela ótima, pivoteia em cada não básica de custo reduzido zero (busca
+em largura nas bases ótimas) e registra cada novo vértice ótimo com a tabela do
+pivô. Pivôs degenerados (mesma solução, outra base) são descartados. Se a coluna
+não tem elemento positivo, o conjunto ótimo é ilimitado e o sistema devolve o
+raio $x = A + t\,d$, $t \ge 0$. A solução geral é a combinação convexa
+\[
+  x(\lambda) = \lambda A + (1-\lambda) B, \qquad 0 \le \lambda \le 1.
+\]
+
+\subsection{Forma dual tabular}
+\label{sec:dual}
+
+O módulo \texttt{dual.py} monta o dual pelas regras primal-dual (Hillier \&
+Lieberman): primal de máximo gera dual de mínimo com $A^{T}y \ge c$, e o sinal de
+cada $y_i$ depende do tipo da restrição $i$ ($\le\ \to y_i \ge 0$;
+$\ge\ \to y_i \le 0$; $=\ \to y_i$ livre), e o contrário para primal de mínimo.
+Como o Simplex só trabalha com variáveis não negativas, são feitas as
+substituições $y_i = -y_i'$ e $y_i = y_i' - y_i''$. O dual é resolvido pelo mesmo
+Simplex tabular (Big M ou Duas Fases), com todas as tabelas, e o sistema devolve
+$y^*$, $W^*$, os preços-sombra e a verificação da dualidade forte.
+
+\begin{center}
+\fcolorbox{violet!60}{violet!6}{\parbox{0.92\textwidth}{
+\textbf{Problema radioterápico.} Dual:
+$\max W = 2{,}7y_1 + 6y_2 + 6y_3$, sujeito a
+$0{,}3y_1 + 0{,}5y_2 + 0{,}6y_3 \le 0{,}4$ e
+$0{,}1y_1 + 0{,}5y_2 + 0{,}4y_3 \le 0{,}5$, com $y_1 \le 0$, $y_2$ livre e $y_3 \ge 0$.
+Resultado: $\mathbf{y^* = (-1/2;\ 11/10;\ 0)}$ e $\mathbf{W^* = 21/4 = Z^*}$.
+A restrição R3 tem folga, por isso $y_3 = 0$.}}
+\end{center}
+
+\subsection{Solução inteira por arredondamento}
+\label{sec:arred}
+
+A função \texttt{arredondamento} parte da relaxação linear e gera o
+arredondamento ao inteiro mais próximo e todas as combinações piso/teto das
+variáveis fracionárias. Cada candidato é verificado (com frações exatas) e as
+restrições violadas são informadas. O melhor candidato viável é comparado com o
+ótimo do Branch \& Bound.
+
+\begin{table}[H]
+\centering
+\caption{Candidatos do arredondamento no problema radioterápico (relaxação $x = (7{,}5;\ 4{,}5)$).}
+\begin{tabular}{l c c l}
+\toprule
+\textbf{Candidato} & \textbf{Ponto} & \textbf{$Z$} & \textbf{Situação} \\
+\midrule
+Mais próximo & $(8;\ 5)$ & 5,7 & viola R1 e R2 \\
+Piso/teto ($x_1\!\downarrow$, $x_2\!\downarrow$) & $(7;\ 4)$ & 4,8 & viola R2 e R3 \\
+Piso/teto ($x_1\!\downarrow$, $x_2\!\uparrow$) & $(7;\ 5)$ & 5,3 & \textcolor{green!50!black}{\textbf{viável (melhor)}} \\
+Piso/teto ($x_1\!\uparrow$, $x_2\!\downarrow$) & $(8;\ 4)$ & 5,2 & viola R1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No radioterápico o arredondamento coincide com o B\&B ($Z = 5{,}3$). No modelo
+clássico $\max Z = 5x_1 + 8x_2$ ($x_1 + x_2 \le 6$; $5x_1 + 9x_2 \le 45$) o melhor
+arredondamento dá $Z = 39$, e o B\&B dá $\mathbf{Z = 40}$: arredondar a relaxação
+não garante o ótimo inteiro.
+
+\subsection{Opções do Branch \& Bound}
+\label{sec:opcoes}
+
+\begin{itemize}
+  \item \textbf{Estratégia de busca:} profundidade (padrão), largura ou melhor
+        limite (fila de prioridade pelo $Z$ do pai).
+  \item \textbf{Variável para ramificar:} primeira fracionária ou mais
+        fracionária (parte fracionária mais próxima de 0,5).
+  \item Cada nó registra profundidade, restrição do ramo e tipo (ótimo, inteira,
+        ramificado, inviável, podado por limite), usados no desenho da árvore.
+\end{itemize}
+
+\subsection{API e testes}
+
+Novas rotas: \texttt{POST /api/dual} e \texttt{POST /api/inteira} (agora com o
+arredondamento e as opções em \texttt{opcoes\_bb}); \texttt{/api/resolver} passou
+a devolver os vértices alternativos. Foram adicionados 284 testes, totalizando
+\textbf{454 testes do back-end}:
+
+\begin{itemize}
+  \item dualidade forte ($Z^* = W^*$) e relações primal-dual (primal ilimitado
+        $\to$ dual inviável) em \textbf{150 modelos aleatórios};
+  \item todos os vértices alternativos são viáveis e têm o mesmo $Z$ ótimo em 80
+        modelos aleatórios;
+  \item B\&B nas \textbf{6 combinações de opções} comparado com o
+        \texttt{scipy.optimize.milp} em 40 modelos inteiros;
+  \item preços-sombra do problema Wyndor ($y = (0;\ 3/2;\ 1)$), iguais aos do livro.
+\end{itemize}
+
+% ------------------------------------------------------------------ 4
+\section{Front-end: telas 03, 05 e 06 (Pedro Henrique Soares Veloso)}
+\label{sec:pedro}
+
+\subsection{Tela 03 -- Tabela Simplex passo a passo}
+\label{sec:tela03}
+
+Mostra cada tabela do método (Big M, Fase 1, Fase 2), com navegação por botões,
+lista ou setas do teclado. A coluna pivô aparece em azul, a linha pivô em
+amarelo-claro e o elemento pivô em laranja, junto com a coluna das razões (a
+menor destacada). O painel lateral explica o passo e lista as \textbf{operações
+elementares de linha} (por exemplo, $L_1' = L_1 \div 3/10$;
+$L_2' = L_2 - \tfrac{1}{2}L_1'$). Também é possível ver as tabelas em decimais
+ou todas de uma vez. Na última tabela, a solução é lida da tabela ótima.
+
+\figura{t03-pivo.jpg}{Tela 03: primeira tabela do Big M no radioterápico (entra $x_1$, sai $s_1$, pivô 3/10).}{0.4}
+\figura{t03-final.jpg}{Tela 03: tabela ótima e leitura da solução ($x_1 = 15/2$, $x_2 = 9/2$, $Z^* = 21/4$).}{0.45}
+
+\subsection{Tela 05 -- Solução inteira}
+\label{sec:tela05}
+
+Compara a relaxação linear, o ótimo inteiro do Branch \& Bound e o melhor
+arredondamento viável; lista os candidatos do arredondamento com as restrições
+violadas; permite trocar a estratégia de busca e a seleção da variável; e mostra
+a árvore do B\&B (seção~\ref{sec:arvore}) e a tabela de nós.
+
+\figura{t05-classico.jpg}{Tela 05 no modelo clássico: arredondamento ($Z = 39$) $\times$ Branch \& Bound ($Z = 40$), com a árvore de 9 nós.}{0.62}
+
+\subsection{Tela 06 -- Dual e solução múltipla}
+\label{sec:tela06}
+
+Mostra o primal e o dual lado a lado, as tabelas do dual, $y^*$, $W^*$, os
+preços-sombra com a interpretação e as substituições feitas. Na parte de solução
+múltipla, lista os vértices ótimos, a combinação convexa, um controle de
+$\lambda$ que calcula outra solução ótima e a tabela do pivô que leva ao vértice
+alternativo.
+
+\figura{t06-dual.jpg}{Tela 06: dual do radioterápico, $y^* = (-1/2;\ 11/10;\ 0)$ e $Z^* = W^* = 21/4$.}{0.5}
+\figura{t06-multipla.jpg}{Tela 06: soluções múltiplas de $\max Z = 2x_1 + 4x_2$; vértices $A = (0;\ 5/2)$ e $B = (3;\ 1)$, $x = \lambda A + (1-\lambda)B$.}{0.35}
+
+\subsection{Tela 02 integrada}
+
+As abas antes marcadas como ``em breve'' foram liberadas. A opção da forma dual
+foi habilitada, e o resultado passou a mostrar o resumo do arredondamento e do
+dual, além dos atalhos para as telas 03 a 06.
+
+\figura{t02-resultado.jpg}{Tela 02: resultado com solução inteira (B\&B e arredondamento) e forma dual.}{0.45}
+
+% ------------------------------------------------------------------ 5
+\section{Visualização (Victor Pereira Galiza)}
+\label{sec:victor}
+
+\subsection{Solução inteira no gráfico (bônus)}
+\label{sec:inteirosgraf}
+
+O gráfico ganhou a camada de \textbf{pontos inteiros viáveis} (varredura da
+malha inteira dentro da região viável), o \textbf{ótimo inteiro gráfico}
+(losango verde) e a curva de nível que passa por ele. O valor é calculado no
+navegador, de forma independente, e comparado com o Branch \& Bound da API
+(``Confere com o Branch \& Bound''). Em \textbf{300 modelos aleatórios}, o
+ótimo inteiro gráfico foi conferido com o \texttt{scipy.milp}, e todos bateram
+(teste em \texttt{frontend/tests}).
+
+\subsection{Arredondamento no gráfico}
+\label{sec:arredgraf}
+
+Os candidatos do arredondamento aparecem no gráfico: círculo amarelo para os
+viáveis e ``$\times$'' vermelho para os inviáveis, com as restrições violadas ao
+passar o mouse.
+
+\figura{t04-inteiros.jpg}{Radioterápico: a região viável é um segmento (restrição de igualdade); só $(6;\ 6)$ e $(7;\ 5)$ são inteiros viáveis, e o ótimo inteiro é $(7;\ 5)$, $Z = 5{,}3$.}{0.5}
+\figura{t04-classico.jpg}{Modelo clássico: 25 pontos inteiros viáveis; ótimo inteiro $(0;\ 5)$, $Z = 40$, e os candidatos do arredondamento.}{0.5}
+
+\subsection{Árvore do Branch \& Bound}
+\label{sec:arvore}
+
+O arquivo \texttt{arvore.js} desenha a árvore em SVG: cada nó mostra $Z$, a
+solução e a decisão; as arestas mostram a restrição do ramo ($x_1 \le 2$,
+$x_1 \ge 3$, \ldots). As cores indicam o tipo do nó (verde: ótimo inteiro; lilás:
+ramificado; vermelho tracejado: inviável; amarelo tracejado: podado por limite).
+A árvore aparece na Tela 05 (seção~\ref{sec:tela05}).
+
+\figura{t04-multipla.jpg}{Solução múltipla no gráfico: a aresta ótima entre $(0;\ 2{,}5)$ e $(3;\ 1)$, igual à Tela 06.}{0.5}
+
+% ------------------------------------------------------------------ 6
+\section{Design e apresentação (Sarah Ribeiro Pereira)}
+\label{sec:sarah}
+
+\subsection{Identidade visual das novas telas e Figma}
+\label{sec:figma}
+
+Foram criados os componentes visuais das telas 03, 05 e 06 seguindo os tokens
+da DC02: cores do pivô (coluna, linha, elemento e menor razão), cores por tipo
+de coluna (folga, excesso, artificial, lado direito), legenda, cartões de
+indicador, caixa de explicação, fórmula e estilo dos nós e ramos da árvore.
+
+No Figma (\url{\figmalink}), esses elementos viraram componentes na página
+\emph{Componentes} -- Célula Simplex (10 variantes), Nó B\&B (5 variantes),
+Indicador, Caixa de explicação e Rótulo de ramo --, com os novos tokens
+\texttt{cor/pivo/*}. As telas 03 a 06 foram revisadas na página
+\emph{Média fidelidade · DC03}, com os dados reais do sistema.
+
+\figura{figma-no-bb.png}{Figma: variantes do componente Nó B\&B (ramificado, inteira, ótimo inteiro, inviável e podado por limite).}{0.2}
+\figura{figma-03-dc03.png}{Figma, média fidelidade DC03: Tela 03 com a primeira tabela do Big M e o pivô destacado.}{0.4}
+\figura{figma-05-dc03.png}{Figma, média fidelidade DC03: Tela 05 com a árvore do Branch \& Bound do modelo clássico.}{0.62}
+\figura{figma-06-dc03.png}{Figma, média fidelidade DC03: Tela 06 com a forma dual e a solução múltipla.}{0.5}
+
+\subsection{Slides de resultados e conclusão}
+\label{sec:slides}
+
+O roteiro (\texttt{apresentacao/roteiro\_slides.md}) foi completado com a Análise
+de resultados (algébrico, gráfico, inteiras, dual, múltipla e validação), a
+Conclusão e as Referências, além da divisão de quem apresenta cada parte. Os
+slides foram montados no Figma Slides (\url{\slideslink}): 18 slides, com notas
+de quem apresenta cada parte.
+
+% ------------------------------------------------------------------ 7
+\section{Versionamento no GitHub}
+\label{sec:github}
+
+Repositório: \url{\repolink}. A \texttt{main} guarda a versão estável; cada
+entrega entra por uma branch própria e um \emph{pull request}:
+
+\begin{table}[H]
+\centering
+\caption{Branches e \emph{pull requests} por área.}
+\begin{tabular}{l l l}
+\toprule
+\textbf{Etapa} & \textbf{Branch} & \textbf{Área} \\
+\midrule
+DC02 & \texttt{feat/backend-simplex-api} & Back-end (Raphael) \\
+     & \texttt{feat/frontend-telas-01-02} & Front-end (Pedro) \\
+     & \texttt{feat/grafico-plotly} & Visualização (Victor) \\
+     & \texttt{feat/design-identidade-visual} & Design (Sarah) \\
+     & \texttt{docs/dc02} & Documentação \\
+\midrule
+DC03 & \texttt{feat/backend-dc03} & Back-end (Raphael) \\
+     & \texttt{feat/frontend-dc03} & Front-end (Pedro) \\
+     & \texttt{feat/grafico-dc03} & Visualização (Victor) \\
+     & \texttt{feat/design-dc03} & Design (Sarah) \\
+     & \texttt{docs/dc03} & Documentação \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os commits seguem o padrão \texttt{feat:}, \texttt{fix:}, \texttt{test:},
+\texttt{docs:}, e cada PR descreve o que mudou e como foi verificado. As branches
+de uma mesma etapa mexem em arquivos diferentes, e a junção delas foi testada sem
+conflitos antes da abertura dos PRs.
+
+% ------------------------------------------------------------------ 8
+\section{Requisitos do enunciado $\times$ sistema}
+
+\begin{table}[H]
+\centering
+\caption{Requisitos e bônus do enunciado.}
+\begin{tabularx}{\textwidth}{X c l}
+\toprule
+\textbf{Requisito} & \textbf{Situação} & \textbf{Onde} \\
+\midrule
+Simplex na forma tabular & \feito & Tela 03; \texttt{simplex.py} \\
+Solução inteira ótima & \feito & Tela 05; \texttt{branch\_bound.py} \\
+Solução inteira por arredondamento & \feito & Telas 02, 04 e 05 \\
+Região de viabilidade & \feito & Tela 04 \\
+Curvas de nível & \feito & Tela 04 (fixas e móvel) \\
+Ótimo gráfico & \feito & Tela 04 (estrela e vértices) \\
+Ótimo algébrico (tabela) & \feito & Telas 02 e 03 \\
+Boa interface & \feito & 6 telas, validação, explicações \\
+\textbf{Bônus:} solução inteira no gráfico (+3) & \feito & Tela 04 \\
+\textbf{Bônus:} solução tabular dual (+4) & \feito & Tela 06; \texttt{dual.py} \\
+\textbf{Bônus:} solução múltipla (+3) & \feito & Telas 04 e 06 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 9
+\section{Execução e verificação}
+
+\begin{verbatim}
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/python backend/app.py              # http://127.0.0.1:5000
+.venv/bin/python -m pytest backend/tests frontend/tests   # 455 testes
+\end{verbatim}
+
+\begin{table}[H]
+\centering
+\caption{Verificações do sistema.}
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{Verificação} & \textbf{Resultado} \\
+\midrule
+Radioterápico, Simplex (Big M e Duas Fases) & $x = (15/2;\ 9/2)$, $Z^* = 21/4 = 5{,}25$ \\
+Radioterápico, dual & $y^* = (-1/2;\ 11/10;\ 0)$, $W^* = 21/4$ \\
+Radioterápico, inteira (B\&B, arredondamento e gráfico) & $x = (7;\ 5)$, $Z = 53/10 = 5{,}3$ \\
+Simplex $\times$ SciPy (150 modelos) & status e $Z$ iguais em todos \\
+Dualidade forte (150 modelos) & $Z^* = W^*$ em todos os ótimos \\
+B\&B $\times$ \texttt{scipy.milp} (40 modelos $\times$ 6 opções) & $Z$ igual em todos \\
+Ótimo inteiro gráfico $\times$ \texttt{scipy.milp} (300 modelos) & $Z$ igual em todos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 10
+\section{Próximos passos (até a entrega final -- 04/12/2026)}
+
+\begin{itemize}
+  \item \textbf{Raphael:} revisar e mesclar os PRs da DC03; empacotar a entrega final.
+  \item \textbf{Pedro:} revisão da interface em telas pequenas e textos de ajuda.
+  \item \textbf{Victor:} revisão das cores e legendas do gráfico para a apresentação.
+  \item \textbf{Sarah:} ensaiar a apresentação com o grupo e conferir os slides no Figma Slides.
+\end{itemize}
+
+\end{document}
