@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplexOrcista — Dual e Solução Múltipla</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
+    <nav class="abas">
+      <a href="modelo.html">Modelo</a>
+      <a href="tabela.html">Tabela Simplex</a>
+      <a href="grafico.html">Gráfico</a>
+      <a href="inteiras.html">Inteiras</a>
+      <a href="dual.html">Dual &amp; Múltipla</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Dual &amp; solução múltipla</h1>
+    <div id="erros" class="erros"></div>
+
+    <!-- ============================================================ DUAL -->
+    <section id="dual" hidden>
+      <h2>Forma dual <span id="selo-dual" class="selo"></span></h2>
+      <div class="grade grade-2-iguais">
+        <section class="cartao">
+          <h3>Primal</h3>
+          <div class="previa" id="primal-txt"></div>
+        </section>
+        <section class="cartao">
+          <h3>Dual</h3>
+          <div class="previa" id="dual-txt"></div>
+        </section>
+      </div>
+
+      <div class="grade grade-2">
+        <section class="cartao">
+          <h3>Tabela dual <small class="sub" id="info-dual"></small></h3>
+          <div class="passos">
+            <button class="btn" id="d-ant">◀</button>
+            <select id="d-lista" aria-label="tabela do dual"></select>
+            <button class="btn" id="d-prox">▶</button>
+          </div>
+          <div class="rolagem"><table class="simplex" id="d-tabela"></table></div>
+          <p class="mensagem-iter" id="d-msg"></p>
+        </section>
+        <aside>
+          <section class="cartao">
+            <h3>Solução dual</h3>
+            <div id="dual-sol"></div>
+          </section>
+          <section class="cartao">
+            <h3>Preços-sombra</h3>
+            <table class="simplex" id="precos"></table>
+          </section>
+          <section class="cartao" id="bloco-subst">
+            <h3>Substituições para o Simplex</h3>
+            <ul class="ops" id="subst"></ul>
+            <p class="sub" style="margin:0">O Simplex só trabalha com variáveis ≥ 0.</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================== MÚLTIPLA -->
+    <section id="multipla" hidden>
+      <h2>Solução múltipla <span id="selo-mult" class="selo"></span></h2>
+      <div id="sem-multipla" class="cartao" hidden>
+        <p id="msg-unica"></p>
+        <button class="btn" id="btn-exemplo-mult">Carregar um exemplo com soluções múltiplas</button>
+      </div>
+      <div id="com-multipla" hidden>
+        <div class="grade grade-2">
+          <section class="cartao">
+            <h3>Vértices ótimos</h3>
+            <div class="rolagem"><table class="simplex" id="vertices"></table></div>
+            <p class="formula" id="combinacao"></p>
+            <div id="bloco-lambda">
+              <label for="lambda">Escolha λ e veja outra solução ótima</label>
+              <input type="range" id="lambda" min="0" max="1" step="0.01" value="0.5">
+              <div class="kpi"><span id="lambda-rot"></span><strong id="lambda-x"></strong><small id="lambda-z"></small></div>
+            </div>
+          </section>
+          <section class="cartao">
+            <h3>Tabela da solução alternativa</h3>
+            <select id="alt-lista" aria-label="vértice alternativo"></select>
+            <p class="mensagem-iter" id="alt-msg"></p>
+            <div class="rolagem"><table class="simplex" id="alt-pivo"></table></div>
+            <h3 style="margin-top:14px">Depois do pivô</h3>
+            <div class="rolagem"><table class="simplex" id="alt-tabela"></table></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script src="js/dual.js"></script>
+</body>
+</html>
