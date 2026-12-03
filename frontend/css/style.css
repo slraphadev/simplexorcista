@@ -150,3 +150,89 @@ table.simplex tr.z td { background: #faf7ff; font-weight: 600; }
   opacity: 0; transition: opacity .2s; pointer-events: none;
 }
 .toast.visivel { opacity: 1; }
+
+/* =====================================================================
+   DC03 — componentes das telas 03 (tabela), 05 (inteiras) e 06 (dual)
+   ===================================================================== */
+:root {
+  --pivo-coluna: #eaf2fd;
+  --pivo-linha: #fff6e0;
+  --pivo: #e8a317;
+  --verde-claro: #dff5ec;
+}
+
+.rolagem { overflow-x: auto; }
+.grade-2-iguais { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .grade-2-iguais { grid-template-columns: 1fr; } }
+input[type=range] { width: 100%; accent-color: var(--roxo-500); }
+details > summary { cursor: pointer; font-weight: 600; color: var(--roxo-700); }
+
+/* navegação entre tabelas */
+.passos { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.passos select { flex: 1; }
+.passos .btn { padding: 8px 14px; white-space: nowrap; }
+
+/* tabela simplex: tipos de coluna */
+table.simplex th.tipo-folga { background: #e9f6f0; }
+table.simplex th.tipo-excesso { background: #fdf3df; }
+table.simplex th.tipo-artificial { background: #fbe6e9; }
+table.simplex th.tipo-ld { background: var(--roxo-700); color: var(--branco); }
+table.simplex tr.otimo td { background: var(--verde-claro) !important; font-weight: 700; }
+
+/* tabela simplex: destaque do pivô */
+table.simplex th.col-pivo { background: #2b7bd6; color: var(--branco); }
+table.simplex td.col-pivo { background: var(--pivo-coluna); }
+table.simplex tr.linha-pivo td { background: var(--pivo-linha); }
+table.simplex td.pivo {
+  background: var(--pivo) !important; color: var(--branco); font-weight: 800;
+  box-shadow: inset 0 0 0 2px #9a6a00;
+}
+table.simplex th.razao, table.simplex td.razao { background: var(--cinza-100); color: var(--cinza-600); font-style: italic; }
+table.simplex td.razao.min { background: #fdf1d9; color: #9a6a00; font-weight: 800; font-style: normal; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.chip { font-size: .78rem; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--cinza-300); }
+.chip.col-pivo { background: var(--pivo-coluna); }
+.chip.linha-pivo { background: var(--pivo-linha); }
+.chip.pivo { background: var(--pivo); color: var(--branco); border-color: #9a6a00; }
+.chip.razao.min { background: #fdf1d9; color: #9a6a00; }
+
+.alternar { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--cinza-900); margin-top: 6px; }
+
+/* textos de explicação */
+.mensagem-iter {
+  background: var(--roxo-100); color: var(--roxo-900); border-left: 4px solid var(--roxo-500);
+  border-radius: 6px; padding: 10px 14px; margin: 12px 0;
+}
+.mensagem-iter:empty { display: none; }
+ul.ops { font-family: var(--mono); font-size: .86rem; padding-left: 18px; margin: 6px 0 0; }
+ul.ops li { margin: 3px 0; }
+.formula {
+  font-family: var(--mono); background: var(--cinza-100); border-radius: 8px; padding: 10px 14px;
+  font-weight: 600; color: var(--roxo-900);
+}
+
+/* cartões de indicador */
+.kpi {
+  background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; margin-bottom: 0;
+}
+aside .kpi, section .kpi { background: var(--cinza-100); box-shadow: none; margin: 8px 0; }
+.kpi span { color: var(--cinza-600); font-size: .85rem; font-weight: 600; }
+.kpi strong { font-size: 1.45rem; color: var(--roxo-900); }
+.kpi small { color: var(--cinza-600); }
+.kpi.destaque { border: 2px solid var(--verde); }
+.kpi.destaque strong { color: var(--verde); }
+
+.botoes-resultado { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* árvore do Branch & Bound */
+.arvore-container { overflow: auto; max-height: 1200px; border: 1px solid var(--cinza-300); border-radius: 8px; padding: 8px; background: #fcfbfe; }
+svg.arvore { display: block; margin: 0 auto; font-family: var(--fonte); }
+svg.arvore .no rect { filter: drop-shadow(0 1px 2px rgba(42, 20, 70, .12)); }
+svg.arvore .no.tipo-otima rect { fill: var(--verde-claro); stroke: var(--verde); stroke-width: 2.5; }
+svg.arvore .no.tipo-ramificado rect { fill: var(--roxo-100); }
+svg.arvore .no.tipo-inviavel rect { fill: #fbe3e6; stroke: var(--vermelho); stroke-dasharray: 4 3; }
+svg.arvore .no.tipo-limite rect { fill: #fdf1d9; stroke: var(--amarelo); stroke-dasharray: 4 3; }
+svg.arvore .aresta { stroke: var(--cinza-300); }
+svg.arvore .ramo-texto { font-family: var(--mono); font-weight: 600; }
