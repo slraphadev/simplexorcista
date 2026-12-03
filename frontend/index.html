@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplexOrcista — Início</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
+  </header>
+
+  <main>
+    <section class="heroi">
+      <h1>Simplex<span>Orcista</span></h1>
+      <p>Expulsando as soluções inviáveis, um pivô de cada vez. Resolva problemas de
+        Programação Linear pelo método Simplex tabular, com Big M ou Duas Fases.</p>
+    </section>
+
+    <section class="acoes">
+      <a class="cartao acao" href="modelo.html?novo=1" id="acao-novo">
+        <div class="icone">✚</div>
+        <h3>Novo problema</h3>
+        <p>Comece um modelo do zero, informando variáveis, restrições e coeficientes.</p>
+      </a>
+      <div class="cartao acao" id="acao-exemplo" role="button" tabindex="0">
+        <div class="icone">☢</div>
+        <h3>Exemplo radioterápico</h3>
+        <p>Carregue o problema clássico do tratamento por radiação (Hillier &amp; Lieberman).</p>
+      </div>
+      <div class="cartao acao" id="acao-abrir" role="button" tabindex="0">
+        <div class="icone">📂</div>
+        <h3>Abrir modelo salvo</h3>
+        <p>Abra um arquivo <code>.json</code> exportado anteriormente pelo sistema.</p>
+        <input type="file" id="arquivo" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+    <p class="rodape">Pesquisa Operacional · UNIMONTES · Prof. Lenir de Abreu Júnior</p>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script>
+    const irParaModelo = (m) => { Armazem.salvarModelo(m); location.href = "modelo.html"; };
+    const ativar = (el, fn) => {
+      el.addEventListener("click", fn);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fn(); });
+    };
+
+    ativar(document.getElementById("acao-exemplo"), () => irParaModelo(EXEMPLO_RADIOTERAPICO));
+
+    const arquivo = document.getElementById("arquivo");
+    ativar(document.getElementById("acao-abrir"), () => arquivo.click());
+    arquivo.addEventListener("click", (e) => e.stopPropagation());
+    arquivo.addEventListener("change", async () => {
+      const f = arquivo.files[0];
+      if (!f) return;
+      try {
+        const m = JSON.parse(await f.text());
+        if (!Array.isArray(m.c) || !Array.isArray(m.A) || !Array.isArray(m.b) || !Array.isArray(m.sinais)) {
+          throw new Error("estrutura inválida");
+        }
+        irParaModelo(m);
+      } catch (e) {
+        toast("Arquivo inválido: não é um modelo do SimplexOrcista.");
+      }
+      arquivo.value = "";
+    });
+  </script>
+</body>
+</html>
