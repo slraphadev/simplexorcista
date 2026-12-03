@@ -1,12 +1,15 @@
-// SimplexOrcista — Tela 04 (protótipo): região viável, retas, curvas de nível e ótimo gráfico
+// SimplexOrcista — Tela 04: região viável, retas, curvas de nível, ótimo gráfico,
+// pontos inteiros (ótimo inteiro gráfico) e solução por arredondamento
 
 const CORES = ["#7a4cc2", "#1f9d6b", "#e8a317", "#c43d4b", "#2b7bd6", "#8a5a2b", "#d14fa4", "#4a8c8c"];
 const fmt = (v) => (Math.abs(v) < 1e-10 ? "0" : v.toLocaleString("pt-BR", { maximumFractionDigits: 4 }));
-const camadas = { regiao: true, restricao: true, nivel: true, vertice: true, gradiente: true };
+const camadas = { regiao: true, restricao: true, nivel: true, vertice: true, gradiente: true, inteiros: true, arredondamento: true };
 
 let modelo = Armazem.lerModelo() || EXEMPLO_RADIOTERAPICO;
 let geo;
 let kAtual;
+let malha = null;      // pontos inteiros viáveis (calculados aqui, no navegador)
+let inteira = null;    // resposta de /api/inteira (Branch & Bound + arredondamento)
 
 function descreverModelo(m) {
   const t = (c, j) => `${c}x${j + 1}`;
@@ -95,6 +98,43 @@ function desenhar() {
     });
   }
 
+  if (camadas.inteiros && malha && malha.pontos.length) {
+    traces.push({
+      x: malha.pontos.map((q) => q.p[0]), y: malha.pontos.map((q) => q.p[1]),
+      mode: "markers", name: "Pontos inteiros viáveis",
+      marker: { size: 6, color: "#1f9d6b", opacity: 0.75 },
+      text: malha.pontos.map((q) => `(${q.p[0]}; ${q.p[1]})<br>Z = ${fmt(q.z)}`),
+      hovertemplate: "%{text}<extra></extra>",
+    });
+    const zi = malha.zOtimo;
+    const ti = linhaTrace(geo.c, zi, `Z inteiro = ${fmt(zi)}`, { color: "#1f9d6b", width: 2, dash: "dashdot" }, "inteira");
+    if (ti) traces.push(ti);
+    traces.push({
+      x: malha.otimos.map((q) => q.p[0]), y: malha.otimos.map((q) => q.p[1]),
+      mode: "markers", name: "Ótimo inteiro",
+      marker: { size: 16, symbol: "diamond", color: "#1f9d6b", line: { color: "#fff", width: 1.5 } },
+      text: malha.otimos.map((q) => `Ótimo inteiro: (${q.p[0]}; ${q.p[1]})<br>Z = ${fmt(q.z)}`),
+      hovertemplate: "%{text}<extra></extra>",
+    });
+  }
+
+  if (camadas.arredondamento && inteira && inteira.arredondamento.candidatos.length) {
+    const cands = inteira.arredondamento.candidatos;
+    const melhor = inteira.arredondamento.melhor;
+    const xy = (c) => [c.x_decimal.x1, c.x_decimal.x2];
+    traces.push({
+      x: cands.map((c) => xy(c)[0]), y: cands.map((c) => xy(c)[1]),
+      mode: "markers", name: "Candidatos do arredondamento",
+      marker: {
+        size: 13, symbol: cands.map((c) => (c.viavel ? "circle-open" : "x-thin-open")),
+        color: cands.map((c) => (c.viavel ? "#e8a317" : "#c43d4b")), line: { width: 2.5 },
+      },
+      text: cands.map((c) => `${c.tipo}: (${fmt(xy(c)[0])}; ${fmt(xy(c)[1])})<br>Z = ${fmt(c.z_decimal)}<br>${c.viavel ? "viável" : "viola " + c.violadas.join(", ")}` +
+        (melhor && c.tipo === melhor.tipo ? "<br><b>melhor arredondamento</b>" : "")),
+      hovertemplate: "%{text}<extra></extra>",
+    });
+  }
+
   if (camadas.gradiente && geo.status !== "inviavel") {
     const ref = geo.status === "otima" ? geo.otimos[0].p
       : geo.poligono.reduce((s, p) => [s[0] + p[0] / geo.poligono.length, s[1] + p[1] / geo.poligono.length], [0, 0]);
@@ -156,6 +196,50 @@ function painelLateral() {
   }).join("");
 }
 
+// solução inteira: malha calculada no navegador x Branch & Bound e arredondamento da API
+function painelInteira() {
+  const bloco = document.getElementById("bloco-inteira");
+  const div = document.getElementById("inteira");
+  if (geo.status !== "otima") return;
+  bloco.hidden = false;
+  let h = "";
+  if (!malha) {
+    h += '<p class="sub">Região grande demais para marcar todos os pontos inteiros.</p>';
+  } else if (!malha.pontos.length) {
+    h += '<span class="selo ruim">Nenhum ponto inteiro viável</span>';
+  } else {
+    h += `<div style="font-size:1.3rem;font-weight:800;color:var(--verde)">Z inteiro = ${fmt(malha.zOtimo)}</div>
+      <div>${malha.otimos.map((q) => `x1 = ${q.p[0]}, x2 = ${q.p[1]}`).join("<br>")}</div>
+      <p class="sub" style="margin:4px 0 0">${malha.pontos.length} pontos inteiros viáveis na região.</p>`;
+  }
+  if (inteira) {
+    const bb = inteira.solucao;
+    if (bb && malha && malha.pontos.length) {
+      const ok = Math.abs(bb.z_decimal - malha.zOtimo) < 1e-6 * (1 + Math.abs(bb.z_decimal));
+      h += `<p>${ok ? '<span class="selo ok">✓ Confere com o Branch &amp; Bound</span>'
+        : `<span class="selo ruim">B&amp;B deu Z = ${fmt(bb.z_decimal)}</span>`}</p>`;
+    }
+    const a = inteira.arredondamento;
+    h += a.melhor
+      ? `<p><b>Arredondamento:</b> (${fmt(a.melhor.x_decimal.x1)}; ${fmt(a.melhor.x_decimal.x2)}), Z = ${fmt(a.melhor.z_decimal)}<br><span class="sub">${a.mensagem}</span></p>`
+      : `<p><b>Arredondamento:</b> <span class="sub">${a.mensagem}</span></p>`;
+  } else {
+    h += '<p class="sub">Ligue a API para comparar com o Branch &amp; Bound e ver o arredondamento.</p>';
+  }
+  div.innerHTML = h;
+}
+
+async function carregarInteira() {
+  if (geo.status !== "otima") return;
+  try {
+    inteira = await chamarApi("/api/inteira", modelo);
+  } catch {
+    inteira = null;
+  }
+  painelInteira();
+  desenhar();
+}
+
 function configurarSlider() {
   const k = document.getElementById("k");
   const lo = geo.zVisMin, hi = geo.zVisMax === geo.zVisMin ? geo.zVisMin + 1 : geo.zVisMax;
@@ -185,6 +269,9 @@ function configurarSlider() {
     desenhar();
   }));
   if (geo.status !== "inviavel") configurarSlider();
+  malha = Geometria.inteiros(geo);
   painelLateral();
+  painelInteira();
   desenhar();
+  carregarInteira();
 })();

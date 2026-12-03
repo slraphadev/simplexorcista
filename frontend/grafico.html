@@ -18,10 +18,10 @@
     <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
     <nav class="abas">
       <a href="modelo.html">Modelo</a>
-      <a href="#" class="breve">Tabela Simplex</a>
+      <a href="tabela.html">Tabela Simplex</a>
       <a href="grafico.html" class="ativa">Gráfico</a>
-      <a href="#" class="breve">Inteiras</a>
-      <a href="#" class="breve">Dual &amp; Múltipla</a>
+      <a href="inteiras.html">Inteiras</a>
+      <a href="dual.html">Dual &amp; Múltipla</a>
     </nav>
   </header>
 
@@ -38,6 +38,10 @@
           <div id="otimo"></div>
           <div id="confere" style="margin-top:8px"></div>
         </section>
+        <section class="cartao" id="bloco-inteira" hidden>
+          <h3>Solução inteira (gráfica)</h3>
+          <div id="inteira"></div>
+        </section>
         <section class="cartao camadas">
           <h3>Camadas</h3>
           <label><input type="checkbox" data-camada="regiao" checked> Região de viabilidade</label>
@@ -45,6 +49,8 @@
           <label><input type="checkbox" data-camada="nivel" checked> Curvas de nível</label>
           <label><input type="checkbox" data-camada="vertice" checked> Vértices</label>
           <label><input type="checkbox" data-camada="gradiente" checked> Vetor gradiente</label>
+          <label><input type="checkbox" data-camada="inteiros" checked> Pontos inteiros viáveis</label>
+          <label><input type="checkbox" data-camada="arredondamento" checked> Arredondamento</label>
           <h3 style="margin-top:14px">Curva de nível móvel</h3>
           <input type="range" id="k" min="0" max="1" step="any">
           <div class="sub" id="k-valor" style="margin-top:4px"></div>
