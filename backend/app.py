@@ -4,8 +4,10 @@ SimplexOrcista — API REST em Flask.
 Rotas:
   GET  /api/saude                     verificação simples
   GET  /api/exemplos/radioterapico    modelo de exemplo
-  POST /api/resolver                  Simplex tabular (todas as iterações)
-  POST /api/inteira                   Branch & Bound (versão inicial)
+  POST /api/resolver                  Simplex tabular (todas as iterações + soluções múltiplas)
+  POST /api/inteira                   Branch & Bound + arredondamento
+                                      (opções em "opcoes_bb": estrategia, selecao)
+  POST /api/dual                      forma dual resolvida pelo Simplex tabular
 
 Também serve o front-end (pasta ../frontend), assim basta rodar:
     python app.py   e abrir  http://127.0.0.1:5000
@@ -17,7 +19,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from branch_bound import branch_and_bound
+from branch_bound import solucao_inteira
+from dual import resolver_dual
 from simplex import RADIOTERAPICO, resolver
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -51,28 +54,30 @@ def exemplo_radioterapico():
     return jsonify(RADIOTERAPICO)
 
 
-@app.route("/api/resolver", methods=["POST", "OPTIONS"])
-def api_resolver():
+def _rota(funcao):
     if request.method == "OPTIONS":
         return "", 204
     try:
-        return jsonify(resolver(_modelo_da_requisicao()))
+        return jsonify(funcao(_modelo_da_requisicao()))
     except ValueError as e:
         return jsonify(erro=str(e)), 400
     except RuntimeError as e:
         return jsonify(erro=str(e)), 422
+
+
+@app.route("/api/resolver", methods=["POST", "OPTIONS"])
+def api_resolver():
+    return _rota(resolver)
 
 
 @app.route("/api/inteira", methods=["POST", "OPTIONS"])
 def api_inteira():
-    if request.method == "OPTIONS":
-        return "", 204
-    try:
-        return jsonify(branch_and_bound(_modelo_da_requisicao()))
-    except ValueError as e:
-        return jsonify(erro=str(e)), 400
-    except RuntimeError as e:
-        return jsonify(erro=str(e)), 422
+    return _rota(solucao_inteira)
+
+
+@app.route("/api/dual", methods=["POST", "OPTIONS"])
+def api_dual():
+    return _rota(resolver_dual)
 
 
 @app.get("/")
