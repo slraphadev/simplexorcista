@@ -169,7 +169,29 @@ const Geometria = (() => {
     return res;
   }
 
-  return { analisar, recortarReta, intersecao, satisfaz };
+  // Pontos inteiros viáveis dentro da área exibida (método gráfico da solução inteira).
+  // Varre a malha 0..floor(L) em x1 e x2; acima de `limite` pontos devolve null.
+  function inteiros(res, limite = 20000) {
+    if (res.status !== "otima" || !res.limitada) return null;
+    const mx = Math.floor(Math.max(...res.poligono.map((p) => p[0])) + 1e-9);
+    const my = Math.floor(Math.max(...res.poligono.map((p) => p[1])) + 1e-9);
+    if ((mx + 1) * (my + 1) > limite) return null;
+    const pontos = [];
+    for (let i = 0; i <= mx; i++) {
+      for (let j = 0; j <= my; j++) {
+        if (res.restricoes.every((r) => satisfaz([i, j], r))) {
+          pontos.push({ p: [i, j], z: res.c[0] * i + res.c[1] * j });
+        }
+      }
+    }
+    if (!pontos.length) return { pontos, otimos: [], zOtimo: null };
+    const zs = pontos.map((q) => q.z);
+    const zOtimo = res.maximizar ? Math.max(...zs) : Math.min(...zs);
+    const tol = 1e-7 * (1 + Math.abs(zOtimo));
+    return { pontos, otimos: pontos.filter((q) => Math.abs(q.z - zOtimo) <= tol), zOtimo };
+  }
+
+  return { analisar, recortarReta, intersecao, satisfaz, inteiros };
 })();
 
 if (typeof module !== "undefined") module.exports = Geometria;
