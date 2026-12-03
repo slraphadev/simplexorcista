@@ -6,14 +6,19 @@ solução gráfica, solução inteira (Branch & Bound e arredondamento), forma d
 Projeto Final da disciplina de Pesquisa Operacional (Atividade Avaliativa 05) —
 Prof. Lenir de Abreu Júnior.
 
-## Equipe e áreas
+## Equipe
 
-| Integrante | Área | Pastas principais |
+### Responsabilidades acadêmicas
+
+Divisão de responsabilidades da equipe, como analistas de sistemas: cada integrante responde
+por uma área (requisitos, decisões, validação e apresentação dela).
+
+| Integrante | Área de responsabilidade | Partes do sistema correspondentes |
 |---|---|---|
-| Raphael Sales Lopes *(responsável)* | Back-end (Python/Flask), algoritmo Simplex e B&B, documentação | `backend/`, `docs/` |
-| Pedro Henrique Soares Veloso | Front-end: telas de entrada, resultado e tabelas | `frontend/*.html`, `frontend/js/comum.js`, `frontend/js/modelo.js` |
-| Victor Pereira Galiza | Solução gráfica (Plotly.js) | `frontend/grafico.html`, `frontend/js/geometria.js`, `frontend/js/grafico.js` |
-| Sarah Ribeiro Pereira | Design (Figma), identidade visual e apresentação | `frontend/css/`, `apresentacao/` |
+| Raphael Sales Lopes *(responsável)* | Back-end / algoritmo; coordenação e documentação | `backend/`, `docs/` |
+| Pedro Henrique Soares Veloso | Front-end | telas 01, 02, 03, 05 e 06 (`frontend/*.html`, `comum.js`, `modelo.js`, `tabela.js`, `inteiras.js`, `dual.js`) |
+| Victor Pereira Galiza | Visualização | tela 04 e árvore do B&B (`grafico.html`, `geometria.js`, `grafico.js`, `arvore.js`) |
+| Sarah Ribeiro Pereira | Design / apresentação | Figma, identidade visual (`frontend/css/`) e slides (`apresentacao/`) |
 
 Figma: https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
 
