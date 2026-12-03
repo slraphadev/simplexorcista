@@ -1,7 +1,7 @@
 # SimplexOrcista
 
-Resolvedor de Programação Linear pelo **Método Simplex Tabular**, com solução gráfica,
-solução inteira (Branch & Bound e arredondamento), dual e soluções múltiplas.
+Resolvedor de Programação Linear pelo **Método Simplex Tabular** (Big M e Duas Fases), com
+solução gráfica, solução inteira (Branch & Bound e arredondamento), forma dual e soluções múltiplas.
 
 Projeto Final da disciplina de Pesquisa Operacional (Atividade Avaliativa 05) —
 Prof. Lenir de Abreu Júnior.
@@ -23,7 +23,7 @@ Figma: https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
 .venv/bin/python backend/app.py            # http://127.0.0.1:5000
-.venv/bin/python -m pytest backend/tests   # testes automatizados
+.venv/bin/python -m pytest backend/tests frontend/tests   # 455 testes (frontend/tests usa o Node.js)
 ```
 
 No Windows, troque `.venv/bin/` por `.venv\Scripts\`. O Flask serve a API e o front-end;
@@ -32,8 +32,8 @@ a página do gráfico carrega o Plotly.js por CDN (precisa de internet).
 ## Estrutura
 
 ```
-backend/        API Flask, simplex.py (Big M e Duas Fases), branch_bound.py, testes
-frontend/       telas HTML/CSS/JS
+backend/        API Flask, simplex.py (Big M, Duas Fases, múltiplas), dual.py, branch_bound.py, testes
+frontend/       telas 01–06: index, modelo, tabela, grafico, inteiras, dual (HTML/CSS/JS)
 apresentacao/   roteiro dos slides e guia visual
 docs/           enunciado e documentos de cada Data de Controle (DC01, DC02, ...)
 ```
@@ -51,5 +51,5 @@ docs/           enunciado e documentos de cada Data de Controle (DC01, DC02, ...
 |---|---|---|
 | 22/09/2026 | DC01 — planejamento, tecnologias, divisão de tarefas, wireframes | `docs/dc01/` |
 | 27/10/2026 | DC02 — Simplex tabular, B&B inicial, telas 01/02, protótipo gráfico, média fidelidade | `docs/dc02/` |
-| 24/11/2026 | DC03 — segundo acompanhamento | `docs/dc03/` |
+| 24/11/2026 | DC03 — tabelas passo a passo, inteira (B&B + arredondamento), dual, múltipla, inteiros no gráfico | `docs/dc03/` |
 | 04/12/2026 | Entrega final | — |
