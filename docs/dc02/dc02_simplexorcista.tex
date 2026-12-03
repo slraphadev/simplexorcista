@@ -1,0 +1,519 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.3}
+
+\newcommand{\projeto}{\textsc{SimplexOrcista}}
+\newcommand{\figmalink}{https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y}
+\newcommand{\ok}{\textcolor{green!50!black}{\textbf{Concluída}}}
+\newcommand{\parcial}{\textcolor{orange!80!black}{\textbf{Parcial}}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ CAPA
+\begin{titlepage}
+  \centering
+    {\bfseries
+  UNIVERSIDADE ESTADUAL DE MONTES CLAROS -- UNIMONTES\\
+  CENTRO DE CIÊNCIAS EXATAS E TECNOLÓGICAS -- CCET\\
+  DEPARTAMENTO DE CIÊNCIAS DA COMPUTAÇÃO -- DCC\\
+  CURSO DE BACHARELADO EM SISTEMAS DE INFORMAÇÃO\par}
+  \vspace{1.2cm}
+  {\large Disciplina: Pesquisa Operacional\par}
+  \vspace{0.5cm}
+  {\large Prof. Lenir de Abreu Júnior\par}
+  \vspace{3.5cm}
+  {\Huge\bfseries \projeto\par}
+  \vspace{0.6cm}
+  {\Large Resolvedor de Programação Linear pelo Método Simplex Tabular\par}
+  \vspace{1.2cm}
+  {\large Projeto Final da Disciplina -- Atividade Avaliativa 05\par}
+  {\large\bfseries Data de Controle 02\par}
+  \vfill
+  \begin{tabular}{l}
+    \textbf{Integrantes:} \\
+    Pedro Henrique Soares Veloso \\
+    Raphael Sales Lopes \emph{(responsável)} \\
+    Sarah Ribeiro Pereira \\
+    Victor Pereira Galiza \\
+  \end{tabular}
+  \vfill
+  {\large Montes Claros -- MG\\ Novembro de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------ 1
+\section{Apresentação}
+
+Este documento comprova a evolução do \projeto{} em relação à Data de
+Controle 01. Na DC01 foram apresentados o nome do sistema, as tecnologias, a
+divisão de tarefas e os \emph{wireframes} das telas, e foram definidas metas
+para cada integrante até esta data de controle (seção ``Próximos passos'').
+
+Aqui são apresentados:
+\begin{enumerate}
+  \item a situação de cada meta definida na DC01;
+  \item a evolução de cada área de atuação, com as respectivas evidências
+        (código, telas do sistema funcionando, testes e arquivo do Figma);
+  \item a integração entre as partes e a forma de executar o sistema;
+  \item as metas de cada integrante para a Data de Controle 03 (24/11/2026).
+\end{enumerate}
+
+O código-fonte, os testes e as figuras deste documento acompanham a entrega
+na pasta \texttt{DC02/}.
+
+% ------------------------------------------------------------------ 2
+\section{Situação das metas definidas na DC01}
+
+\begin{table}[H]
+\centering
+\caption{Metas da DC01 $\times$ situação na DC02.}
+\label{tab:metas}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} X l l}
+\toprule
+\textbf{Integrante} & \textbf{Meta definida na DC01} & \textbf{Situação} & \textbf{Seção} \\
+\midrule
+Raphael & Simplex tabular para max/min com restrições $\le$, $=$ e $\ge$, registrando todas as iterações & \ok & \ref{sec:raphael} \\
+Raphael & Início do Branch \& Bound & \ok\ (versão inicial) & \ref{sec:bb} \\
+Pedro & Telas 01 e 02 em HTML/CSS/JS & \ok & \ref{sec:pedro} \\
+Pedro & Validação dos dados e envio do modelo à API & \ok & \ref{sec:validacao} \\
+Victor & Protótipo em Plotly.js da região viável, retas e curvas de nível (2 variáveis) & \ok & \ref{sec:victor} \\
+Sarah & Protótipo de média fidelidade no Figma (cores, tipografia e componentes) & \ok & \ref{sec:sarah} \\
+Sarah & Estrutura inicial dos slides (introdução, objetivo, materiais e metodologia) & \ok & \ref{sec:slides} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Além das metas, alguns itens previstos para datas posteriores já foram
+adiantados: a API em Flask (que também serve as telas), a detecção de
+solução múltipla no algoritmo e no gráfico, e o protótipo navegável de
+média fidelidade das seis telas.
+
+% ------------------------------------------------------------------ 3
+\section{Back-end e algoritmo (Raphael Sales Lopes)}
+\label{sec:raphael}
+
+\subsection{Simplex tabular}
+
+O módulo \texttt{backend/simplex.py} implementa o método Simplex na forma
+tabular, sem bibliotecas de otimização. Principais características:
+
+\begin{itemize}
+  \item \textbf{Maximização e minimização}, com a linha $Z$ na convenção do
+        TORA ($Z - c_1x_1 - c_2x_2 - \dots = 0$): na maximização entra a variável
+        com o coeficiente mais negativo; na minimização, a de coeficiente mais positivo.
+  \item \textbf{Restrições $\le$, $=$ e $\ge$}: folga ($s_i$) para $\le$;
+        excesso ($e_i$) e artificial ($a_i$) para $\ge$; artificial para $=$.
+        Lados direitos negativos são normalizados (linha multiplicada por $-1$ e
+        sinal invertido).
+  \item \textbf{Big M simbólico}: os coeficientes da linha $Z$ são guardados na
+        forma $aM + b$, sem substituir $M$ por um número grande, o que evitaria
+        erros numéricos e deixa a tabela igual à dos livros.
+  \item \textbf{Duas Fases}: a Fase 1 minimiza a soma das artificiais; artificiais
+        que permanecem na base com valor zero são retiradas por pivoteamento e
+        restrições redundantes são eliminadas antes da Fase 2.
+  \item \textbf{Frações exatas} (\texttt{fractions.Fraction}): a tabela mostra
+        $\frac{15}{2}$ em vez de $7{,}4999\ldots$; a API envia também os valores decimais.
+  \item \textbf{Diagnósticos}: solução ótima, problema ilimitado, problema
+        inviável e \textbf{solução ótima múltipla} (variável não básica com
+        coeficiente zero na linha $Z$ da tabela ótima).
+  \item \textbf{Proteção contra ciclagem}: ao detectar uma base repetida, o
+        algoritmo passa a usar a regra de Bland.
+  \item \textbf{Registro de todas as iterações}: para cada tabela são guardados a
+        base, as linhas, a linha $Z$, a variável que entra, a que sai, o teste da
+        razão mínima, o elemento pivô e uma explicação em texto do passo.
+\end{itemize}
+
+\subsection{Resultado no problema radioterápico}
+
+Modelo: $\min Z = 0{,}4x_1 + 0{,}5x_2$ sujeito a
+$0{,}3x_1 + 0{,}1x_2 \le 2{,}7$;\; $0{,}5x_1 + 0{,}5x_2 = 6$;\;
+$0{,}6x_1 + 0{,}4x_2 \ge 6$;\; $x_1, x_2 \ge 0$.
+A Tabela~\ref{tab:iter} resume as iterações registradas pelo algoritmo (Big M)
+e a Tabela~\ref{tab:final} mostra a tabela ótima.
+
+\begin{table}[H]
+\centering
+\caption{Iterações do Simplex (Big M) no problema radioterápico, como registradas pelo sistema.}
+\label{tab:iter}
+\begin{tabular}{c l c c c c}
+\toprule
+\textbf{Iteração} & \textbf{Base} & \textbf{Entra} & \textbf{Sai} & \textbf{Razão mínima} & \textbf{Pivô} \\
+\midrule
+0 & $s_1, a_2, a_3$ & $x_1$ & $s_1$ & 9 & $3/10$ \\
+1 & $x_1, a_2, a_3$ & $x_2$ & $a_3$ & 3 & $1/5$ \\
+2 & $x_1, a_2, x_2$ & $e_3$ & $a_2$ & $3/10$ & $5/3$ \\
+3 & $x_1, e_3, x_2$ & \multicolumn{4}{c}{tabela ótima: $Z^* = 21/4$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Tabela ótima do problema radioterápico (saída do sistema).}
+\label{tab:final}
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Base} & $x_1$ & $x_2$ & $s_1$ & $e_3$ & $a_2$ & $a_3$ & \textbf{LD} \\
+\midrule
+$Z$   & 0 & 0 & $-1/2$ & 0 & $-M + 11/10$ & $-M$ & $21/4$ \\
+$x_1$ & 1 & 0 & 5      & 0 & $-1$         & 0    & $15/2$ \\
+$e_3$ & 0 & 0 & 1      & 1 & $3/5$        & $-1$ & $3/10$ \\
+$x_2$ & 0 & 1 & $-5$   & 0 & 3            & 0    & $9/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A solução obtida, $x_1 = 7{,}5$, $x_2 = 4{,}5$ e $Z^* = 5{,}25$, coincide com a do
+livro de Hillier \& Lieberman, tanto pelo Big M quanto pelo método das Duas Fases.
+
+\subsection{Branch \& Bound (versão inicial)}
+\label{sec:bb}
+
+O módulo \texttt{backend/branch\_bound.py} resolve a versão inteira do
+problema usando o próprio Simplex em cada subproblema. A busca é em
+profundidade, com ramificação $x_j \le \lfloor v \rfloor$ / $x_j \ge \lceil v \rceil$
+na primeira variável fracionária, poda por inviabilidade e poda por limite
+(o nó não pode superar a solução incumbente). Todos os nós são registrados
+para que a árvore possa ser desenhada na interface (DC03).
+
+\begin{table}[H]
+\centering
+\caption{Árvore do Branch \& Bound no problema radioterápico.}
+\begin{tabular}{c c l c l}
+\toprule
+\textbf{Nó} & \textbf{Pai} & \textbf{Restrições adicionadas} & $Z$ & \textbf{Decisão} \\
+\midrule
+0 & -- & relaxação linear & $21/4$ & ramificado em $x_1 = 15/2$ \\
+1 & 0 & $x_1 \le 7$ & $53/10$ & solução inteira (incumbente) \\
+2 & 0 & $x_1 \ge 8$ & -- & podado (inviável) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Solução inteira ótima: $x_1 = 7$, $x_2 = 5$, $Z = 5{,}3$.
+
+\subsection{API REST em Flask}
+
+\begin{table}[H]
+\centering
+\caption{Rotas da API (\texttt{backend/app.py}).}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Método} & \textbf{Rota} & \textbf{Função} \\
+\midrule
+GET  & \texttt{/api/saude} & verificação de funcionamento \\
+GET  & \texttt{/api/exemplos/radioterapico} & devolve o modelo de exemplo \\
+POST & \texttt{/api/resolver} & Simplex tabular: status, solução, todas as iterações e verificação de solução múltipla \\
+POST & \texttt{/api/inteira} & Branch \& Bound: solução inteira e nós da árvore \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Erros de entrada (valor não numérico, sinal inválido, dimensões inconsistentes)
+retornam código 400 com mensagem em português, exibida pela interface.
+
+\subsection{Testes automatizados}
+
+Foram escritos 170 testes com \texttt{pytest} (\texttt{backend/tests/test\_simplex.py}),
+todos aprovados:
+
+\begin{itemize}
+  \item problema radioterápico pelos dois métodos e registro das iterações;
+  \item problema da Wyndor (Hillier), minimização com restrições $\ge$,
+        lado direito negativo e restrição redundante (Duas Fases);
+  \item casos ilimitado, inviável e com solução múltipla;
+  \item validação de entradas inválidas (5 casos);
+  \item Branch \& Bound em um problema clássico ($Z = 40$) e no radioterápico;
+  \item \textbf{150 modelos aleatórios} (2 a 4 variáveis, 1 a 5 restrições, todos os
+        tipos de restrição) resolvidos por Big M e por Duas Fases e conferidos
+        com o \texttt{scipy.optimize.linprog}. Entre eles há 50 ótimos,
+        70 inviáveis e 30 ilimitados, e o status e o valor de $Z$ coincidem
+        com o SciPy em todos. O SciPy é usado \emph{apenas} nos testes.
+\end{itemize}
+
+% ------------------------------------------------------------------ 4
+\section{Front-end (Pedro Henrique Soares Veloso)}
+\label{sec:pedro}
+
+As telas 01 e 02 foram implementadas em HTML, CSS e JavaScript
+(\texttt{frontend/index.html}, \texttt{frontend/modelo.html} e
+\texttt{frontend/js/}), seguindo os wireframes da DC01 e a identidade visual
+definida pela área de design.
+
+\subsection{Tela 01 -- Inicial}
+Oferece as três ações previstas no wireframe: novo problema, carregar o exemplo
+radioterápico e abrir um modelo salvo em \texttt{.json} (com verificação da
+estrutura do arquivo).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-01-inicial.jpg}
+  \caption{Tela 01 implementada.}
+\end{figure}
+
+\subsection{Tela 02 -- Entrada do modelo}
+Permite escolher maximização ou minimização, o número de variáveis (até 10) e de
+restrições (até 15), os coeficientes e o sinal de cada restrição, o método
+(Big M ou Duas Fases) e as opções de solução inteira e verificação de solução
+múltipla. A grade de coeficientes se ajusta ao número de variáveis e
+restrições, mantendo os valores já digitados, e a pré-visualização mostra o
+modelo montado em tempo real. O modelo pode ser salvo em \texttt{.json}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-02-modelo.jpg}
+  \caption{Tela 02 com o exemplo radioterápico carregado.}
+\end{figure}
+
+\subsection{Validação e envio à API}
+\label{sec:validacao}
+Antes do envio, cada campo é validado: são aceitos decimais com vírgula ou
+ponto e frações (\texttt{3/10}); campos vazios, textos e divisões por zero são
+destacados em vermelho com uma mensagem que indica exatamente o campo, e
+também são rejeitadas a função objetivo nula e restrições com todos os
+coeficientes nulos.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-02-validacao.jpg}
+  \caption{Validação: campos inválidos destacados com mensagens explicativas.}
+\end{figure}
+
+Com o modelo válido, o botão \emph{Resolver} envia o JSON para
+\texttt{/api/resolver} (e para \texttt{/api/inteira}, quando a solução inteira é
+solicitada) e mostra o status, o valor ótimo, a solução, a verificação de
+solução múltipla, a tabela final e os nós do Branch \& Bound. A tela 03, com a
+navegação iteração por iteração, é meta da DC03.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-02-resultado.jpg}
+  \caption{Resultado do problema radioterápico exibido na interface.}
+\end{figure}
+
+% ------------------------------------------------------------------ 5
+\section{Visualização (Victor Pereira Galiza)}
+\label{sec:victor}
+
+O protótipo da tela 04 (\texttt{frontend/grafico.html},
+\texttt{js/geometria.js} e \texttt{js/grafico.js}) usa o Plotly.js para
+desenhar o método gráfico de modelos com duas variáveis:
+
+\begin{itemize}
+  \item \textbf{Região de viabilidade}: as retas das restrições (incluindo
+        $x_1 \ge 0$ e $x_2 \ge 0$) são intersectadas duas a duas e mantêm-se os
+        pontos que satisfazem todas as restrições; os vértices ordenados formam o
+        polígono. Regiões degeneradas (um segmento, como no radioterápico, por
+        causa da restrição de igualdade) também são tratadas.
+  \item \textbf{Retas das restrições}, cada uma com uma cor e com a equação na legenda.
+  \item \textbf{Curvas de nível} $c_1x_1 + c_2x_2 = k$ espalhadas pela área visível,
+        uma \textbf{curva móvel} controlada por um controle deslizante e a curva
+        ótima $Z = Z^*$ destacada.
+  \item \textbf{Vetor gradiente} ($\nabla Z$ na maximização, $-\nabla Z$ na minimização).
+  \item \textbf{Solução ótima identificada graficamente} pela avaliação de $Z$ nos
+        vértices, listados com seus valores no painel lateral.
+  \item \textbf{Casos especiais}: região vazia (inviável), região ilimitada
+        (recortada por uma caixa de visualização; se o ótimo cair na borda da
+        caixa, o problema é ilimitado) e \textbf{soluções múltiplas} (a aresta ótima é destacada).
+  \item \textbf{Conferência automática} com o Simplex tabular: a tela exibe o selo
+        ``Confere com o Simplex tabular'' quando o resultado gráfico coincide com o algébrico.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-04-grafico.jpg}
+  \caption{Solução gráfica do problema radioterápico: região viável (segmento sobre R2), curvas de nível e ótimo em $(7{,}5;\ 4{,}5)$.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sis-04-multipla.jpg}
+  \caption{Caso de soluções ótimas múltiplas ($\max Z = 3x_1 + 2x_2$): a aresta ótima entre $(2;\ 6)$ e $(4;\ 3)$ é destacada.}
+\end{figure}
+
+Para validar a geometria, 402 modelos aleatórios de duas variáveis foram
+resolvidos pelo método gráfico (JavaScript) e pelo Simplex (Python):
+174 ótimos, 163 inviáveis e 65 ilimitados. O status e o valor de $Z^*$
+coincidem em todos.
+
+% ------------------------------------------------------------------ 6
+\section{Design e apresentação (Sarah Ribeiro Pereira)}
+\label{sec:sarah}
+
+\subsection{Protótipo de média fidelidade no Figma}
+
+O arquivo do Figma (\url{https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y}) ganhou duas páginas novas; a página
+\emph{Wireframes} da DC01 foi mantida sem alterações.
+
+\begin{itemize}
+  \item \textbf{Variáveis}: coleção \emph{Primitivos} (paleta de 18 cores) e coleção
+        \emph{Tokens}, com cores por função (fundo, texto, borda, estados e gráfico), raios e
+        espaçamentos. Cada token tem o nome da variável CSS correspondente, e os
+        mesmos valores estão em \texttt{frontend/css/style.css}, de modo que o
+        protótipo e o sistema usam a mesma identidade visual.
+  \item \textbf{Estilos de texto}: Inter para a interface (títulos H1 a H3, corpo,
+        legenda e botão) e JetBrains Mono para os números das tabelas Simplex.
+        Estilo de sombra para os cartões.
+  \item \textbf{Componentes} com variantes: Botão (Primário, Secundário, Contorno),
+        Aba (Ativa, Inativa, Em breve), Selo (Sucesso, Erro, Aviso, Neutro),
+        Campo (Padrão, Erro, Somente leitura) e Barra superior.
+  \item \textbf{Página Média fidelidade}: as seis telas dos wireframes com as cores
+        ligadas às variáveis, os textos com os estilos e a barra superior e os
+        botões como instâncias dos componentes. O protótipo é navegável: abas,
+        marca e botões principais levam às telas correspondentes.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figma-componentes.png}
+  \caption{Página de componentes no Figma.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{figma-02-wireframe.png}
+    \caption{Wireframe (DC01).}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{figma-02-mf.png}
+    \caption{Média fidelidade (DC02).}
+  \end{subfigure}
+  \caption{Evolução da tela 02 entre as datas de controle.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figma-03-mf.png}
+  \caption{Tela 03 (Tabela Simplex) em média fidelidade: coluna, linha e elemento pivô destacados.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{figma-05-mf.png}
+    \caption{Tela 05 -- Soluções inteiras.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\textwidth]{figma-06-mf.png}
+    \caption{Tela 06 -- Dual e solução múltipla.}
+  \end{subfigure}
+  \caption{Telas 05 e 06 em média fidelidade, que orientam o front-end na DC03.}
+\end{figure}
+
+\subsection{Estrutura inicial dos slides}
+\label{sec:slides}
+
+O roteiro da apresentação oral (\texttt{apresentacao/roteiro\_slides.md}) segue a
+estrutura exigida no enunciado. As três primeiras seções já estão escritas; as
+demais dependem do sistema completo.
+
+\begin{table}[H]
+\centering
+\caption{Estrutura da apresentação oral.}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Seção} & \textbf{Conteúdo} & \textbf{Situação} \\
+\midrule
+Introdução & Programação Linear e o problema radioterápico como motivação & \ok \\
+Objetivo & Objetivo geral e específicos (requisitos e bônus) & \ok \\
+Materiais e metodologia & Tecnologias, arquitetura, algoritmo (Big M simbólico, Duas Fases, Branch \& Bound), método gráfico e validação & \ok \\
+Análise de resultados & Telas, tabelas, gráficos e teste ao vivo & DC03 \\
+Conclusão & -- & DC03 \\
+Referências & Hillier \& Lieberman; Taha (TORA); documentação das bibliotecas & \parcial \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O roteiro também define quem apresenta cada parte: Sarah (introdução e
+objetivo), Raphael (materiais e algoritmo), Pedro (interface), Victor (método
+gráfico) e todos na análise de resultados e no teste proposto pelo professor.
+
+% ------------------------------------------------------------------ 7
+\section{Integração e execução}
+
+O navegador envia o modelo em JSON para a API Flask, que chama o módulo
+Simplex (ou o Branch \& Bound) e devolve a solução com todas as iterações. O
+próprio Flask serve as telas, de modo que o sistema roda com um único comando:
+
+\begin{verbatim}
+cd DC02
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+.venv/bin/python backend/app.py      # http://127.0.0.1:5000
+.venv/bin/python -m pytest backend/tests
+\end{verbatim}
+
+\begin{table}[H]
+\centering
+\caption{Organização do código na DC02.}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Caminho} & \textbf{Conteúdo} & \textbf{Responsável} \\
+\midrule
+\texttt{backend/simplex.py} & Simplex tabular (Big M e Duas Fases) & Raphael \\
+\texttt{backend/branch\_bound.py} & Branch \& Bound & Raphael \\
+\texttt{backend/app.py} & API REST em Flask & Raphael \\
+\texttt{backend/tests/} & Testes automatizados (pytest) & Raphael \\
+\texttt{frontend/index.html}, \texttt{modelo.html} & Telas 01 e 02 & Pedro \\
+\texttt{frontend/js/comum.js}, \texttt{modelo.js} & Validação e integração com a API & Pedro \\
+\texttt{frontend/grafico.html}, \texttt{js/geometria.js}, \texttt{js/grafico.js} & Solução gráfica & Victor \\
+\texttt{frontend/css/style.css} & Identidade visual (tokens) & Sarah \\
+\texttt{apresentacao/} & Roteiro dos slides e guia visual & Sarah \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------ 8
+\section{Próximos passos (até a Data de Controle 03 -- 24/11/2026)}
+
+A DC03 é o último acompanhamento antes das apresentações (01 e 02/12/2026),
+por isso as metas abaixo cobrem todos os requisitos obrigatórios e os bônus.
+
+\begin{itemize}
+  \item \textbf{Raphael (Back-end / Algoritmo):} solução inteira por
+        arredondamento (com verificação de viabilidade e ajuste); forma tabular
+        dual (montagem do dual, resolução pelo Simplex, preços-sombra e
+        verificação da dualidade forte $Z^* = W^*$); geração das soluções
+        ótimas múltiplas (pivoteamento na variável não básica de custo reduzido
+        zero e combinação convexa $x(\lambda) = \lambda A + (1-\lambda)B$); novas
+        rotas na API e respectivos testes.
+  \item \textbf{Pedro (Front-end):} tela 03 com a tabela Simplex iteração por
+        iteração (navegação entre iterações, destaque da coluna, linha e
+        elemento pivô e explicação do passo); telas 05 e 06 integradas à API;
+        habilitar as abas hoje marcadas como ``em breve''.
+  \item \textbf{Victor (Visualização):} plotagem dos pontos inteiros da região
+        viável e das soluções inteira ótima e por arredondamento (bônus); desenho
+        da árvore do Branch \& Bound; gráfico da tela 06 com a aresta ótima e o
+        controle de $\lambda$ para as soluções múltiplas.
+  \item \textbf{Sarah (Design / Apresentação):} revisão e ajustes finos do
+        protótipo de média fidelidade e componentização dos painéis e tabelas;
+        slides completos (análise de resultados, conclusão e referências) com
+        prints do sistema; roteiro de fala e ensaio da apresentação; documentação
+        da DC03.
+\end{itemize}
+
+\end{document}
