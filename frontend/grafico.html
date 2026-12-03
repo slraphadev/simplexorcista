@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplexOrcista — Solução Gráfica</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    #grafico { width: 100%; height: 600px; }
+    .camadas label { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--cinza-900); margin: 4px 0; }
+    input[type=range] { width: 100%; accent-color: var(--roxo-500); }
+    tr.otimo td { background: #dff5ec !important; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
+    <nav class="abas">
+      <a href="modelo.html">Modelo</a>
+      <a href="#" class="breve">Tabela Simplex</a>
+      <a href="grafico.html" class="ativa">Gráfico</a>
+      <a href="#" class="breve">Inteiras</a>
+      <a href="#" class="breve">Dual &amp; Múltipla</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Solução gráfica</h1>
+    <p class="sub" id="titulo-modelo"></p>
+    <div id="erros" class="erros"></div>
+
+    <div class="grade grade-2" id="conteudo">
+      <section class="cartao"><div id="grafico"></div></section>
+      <aside>
+        <section class="cartao">
+          <h3>Solução ótima (gráfica)</h3>
+          <div id="otimo"></div>
+          <div id="confere" style="margin-top:8px"></div>
+        </section>
+        <section class="cartao camadas">
+          <h3>Camadas</h3>
+          <label><input type="checkbox" data-camada="regiao" checked> Região de viabilidade</label>
+          <label><input type="checkbox" data-camada="restricao" checked> Retas das restrições</label>
+          <label><input type="checkbox" data-camada="nivel" checked> Curvas de nível</label>
+          <label><input type="checkbox" data-camada="vertice" checked> Vértices</label>
+          <label><input type="checkbox" data-camada="gradiente" checked> Vetor gradiente</label>
+          <h3 style="margin-top:14px">Curva de nível móvel</h3>
+          <input type="range" id="k" min="0" max="1" step="any">
+          <div class="sub" id="k-valor" style="margin-top:4px"></div>
+        </section>
+        <section class="cartao">
+          <h3>Vértices da região viável</h3>
+          <table class="simplex" id="vertices"></table>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script src="js/geometria.js"></script>
+  <script src="js/grafico.js"></script>
+</body>
+</html>
