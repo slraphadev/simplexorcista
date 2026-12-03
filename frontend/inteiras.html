@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplexOrcista — Solução Inteira</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
+    <nav class="abas">
+      <a href="modelo.html">Modelo</a>
+      <a href="tabela.html">Tabela Simplex</a>
+      <a href="grafico.html">Gráfico</a>
+      <a href="inteiras.html">Inteiras</a>
+      <a href="dual.html">Dual &amp; Múltipla</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Solução inteira</h1>
+    <p class="sub" id="info">Branch &amp; Bound (ótimo inteiro) e arredondamento da relaxação linear.</p>
+    <div id="erros" class="erros"></div>
+
+    <section class="cartao">
+      <div class="linha-form" style="margin:0">
+        <div>
+          <label for="estrategia">Estratégia de busca</label>
+          <select id="estrategia">
+            <option value="profundidade">Profundidade (DFS)</option>
+            <option value="largura">Largura (BFS)</option>
+            <option value="melhor_limite">Melhor limite</option>
+          </select>
+        </div>
+        <div>
+          <label for="selecao">Variável para ramificar</label>
+          <select id="selecao">
+            <option value="primeira">Primeira fracionária</option>
+            <option value="mais_fracionaria">Mais fracionária (mais perto de 0,5)</option>
+          </select>
+        </div>
+        <div><button class="btn primario" id="btn-calcular">Recalcular ▶</button></div>
+      </div>
+    </section>
+
+    <div id="conteudo" hidden>
+      <div class="grade grade-3" id="resumo"></div>
+      <p id="comparacao" class="mensagem-iter"></p>
+
+      <section class="cartao">
+        <h2>Solução por arredondamento</h2>
+        <p class="sub" id="msg-arred"></p>
+        <div class="rolagem"><table class="simplex" id="candidatos"></table></div>
+      </section>
+
+      <section class="cartao">
+        <h2>Árvore do Branch &amp; Bound <small class="sub" id="info-arvore"></small></h2>
+        <div id="arvore" class="arvore-container"></div>
+        <details style="margin-top:12px">
+          <summary>Tabela dos nós</summary>
+          <div class="rolagem"><table class="simplex" id="nos" style="margin-top:8px"></table></div>
+        </details>
+      </section>
+
+      <p id="link-grafico" hidden><a class="btn" href="grafico.html">Ver pontos inteiros no gráfico →</a></p>
+    </div>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script src="js/arvore.js"></script>
+  <script src="js/inteiras.js"></script>
+</body>
+</html>
