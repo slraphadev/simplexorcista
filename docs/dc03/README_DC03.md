@@ -1,7 +1,7 @@
 # SimplexOrcista — Data de Controle 03
 
 Evolução em relação à DC02. Documento completo: `dc03_simplexorcista.pdf`
-(fonte: `dc03_simplexorcista.html`; figuras em `figuras/`).
+(fonte LaTeX: `dc03_simplexorcista.tex`, compilado com pdfLaTeX; figuras em `figuras/`).
 
 ## Metas da DC02 → situação na DC03
 
