@@ -1,9 +1,8 @@
-# SimplexOrcista — Estrutura inicial dos slides (DC02)
+# SimplexOrcista — Roteiro dos slides
 
 Estrutura exigida pelo enunciado: Introdução · Objetivo · Materiais e metodologia ·
 Análise de resultados · Conclusão · Referências.
-Nesta data de controle ficam prontas as **três primeiras seções**; resultados e
-conclusão entram na DC03, quando o sistema estiver completo.
+DC02: três primeiras seções. **DC03: análise de resultados, conclusão e referências.**
 
 Tempo sugerido: 12–15 min no total.
 
@@ -61,17 +60,61 @@ Tempo sugerido: 12–15 min no total.
 5. **Validação:** testes automatizados, comparação com o SciPy em centenas de modelos
    aleatórios e com o TORA no problema radioterápico.
 
-## 6. Análise de resultados *(DC03)*
-- Prints das telas, tabelas iteração por iteração, gráficos, solução inteira, dual.
-- Radioterápico: x₁ = 7,5; x₂ = 4,5; Z* = 5,25 (igual ao livro e ao TORA).
-- Solução inteira: x₁ = 7; x₂ = 5; Z = 5,3.
+## 6. Análise de resultados (≈4 min)
 
-## 7. Conclusão *(DC03)*
+### 6.1 Problema radioterápico — solução algébrica (Tela 03)
+- Big M e Duas Fases chegam ao mesmo ótimo em 3 pivoteamentos:
+  **x₁ = 15/2 = 7,5; x₂ = 9/2 = 4,5; Z* = 21/4 = 5,25** (igual a Hillier & Lieberman e ao TORA).
+- Print: tabela com a **coluna pivô (azul), linha pivô (amarelo-claro) e elemento pivô (laranja)**
+  e o painel de operações de linha.
+
+### 6.2 Solução gráfica (Tela 04)
+- Print: região viável (segmento, por causa da restrição de igualdade), curvas de nível,
+  vetor −∇Z e o ótimo (estrela) em (7,5; 4,5).
+- Mensagem: "✓ Confere com o Simplex tabular".
+
+### 6.3 Solução inteira (Tela 05 e gráfico) — *bônus: inteira no gráfico*
+| Método | Ponto | Z |
+|---|---|---|
+| Relaxação linear (Simplex) | (7,5; 4,5) | 5,25 |
+| Arredondamento ao mais próximo | (8; 5) | **inviável** (viola R1 e R2) |
+| Melhor arredondamento viável | (7; 5) | 5,3 |
+| Branch & Bound | (7; 5) | 5,3 |
+- No gráfico só existem **2 pontos inteiros viáveis**: (6; 6) com Z = 5,4 e (7; 5) com Z = 5,3.
+- Print da árvore do B&B (3 nós) e do gráfico com os pontos inteiros e os candidatos do arredondamento.
+- Contraexemplo (max 5x₁ + 8x₂; x₁ + x₂ ≤ 6; 5x₁ + 9x₂ ≤ 45): arredondamento dá Z = 39,
+  B&B dá Z = 40 → **arredondar nem sempre é ótimo**.
+
+### 6.4 Dual (Tela 06) — *bônus: tabular dual*
+- Dual do radioterápico: Max W = 2,7y₁ + 6y₂ + 6y₃, com y₁ ≤ 0, y₂ livre, y₃ ≥ 0.
+- Resultado: **y* = (−0,5; 1,1; 0)** e **W* = 5,25 = Z*** (dualidade forte).
+- Preços-sombra: R3 tem folga → y₃ = 0.
+
+### 6.5 Solução múltipla (Tela 06 e gráfico) — *bônus: solução múltipla*
+- Exemplo: Max Z = 2x₁ + 4x₂; x₁ + 2x₂ ≤ 5; x₁ + x₂ ≤ 4.
+- Vértices ótimos A = (0; 2,5) e B = (3; 1), Z* = 10; x = λA + (1 − λ)B, 0 ≤ λ ≤ 1.
+- No gráfico, a aresta ótima aparece em vermelho; na tabela, a não básica com coeficiente 0 na linha Z.
+
+### 6.6 Validação
+- **454 testes automatizados**: Simplex comparado com o SciPy em 150 modelos aleatórios,
+  dualidade forte (Z* = W*) em outros 150, B&B em 6 combinações de opções comparado com o
+  `scipy.milp` em 40 modelos inteiros.
+
+## 7. Conclusão (≈1,5 min)
+- Todas as funcionalidades obrigatórias foram implementadas: Simplex tabular (Big M e Duas Fases),
+  solução inteira ótima (B&B) e por arredondamento, região viável, curvas de nível, ótimo gráfico e
+  algébrico, interface web.
+- Os três bônus também: **inteira no gráfico (+3), tabular dual (+4) e solução múltipla (+3)**.
+- Aprendizados: frações exatas evitam erros de arredondamento nas tabelas; o M simbólico evita
+  escolher um "M grande"; arredondar a relaxação pode dar solução inviável ou pior que o ótimo inteiro.
+- Trabalhos futuros: análise de sensibilidade completa, exportar as tabelas em PDF, mais de 2
+  variáveis no gráfico (3D).
 
 ## 8. Referências
 - HILLIER, F. S.; LIEBERMAN, G. J. *Introdução à Pesquisa Operacional*. 9. ed. Porto Alegre: AMGH, 2013.
 - TAHA, H. A. *Pesquisa Operacional*. 8. ed. São Paulo: Pearson, 2008 (software TORA).
-- Documentação: Flask, Plotly.js, Python `fractions`.
+- LACHTERMACHER, G. *Pesquisa Operacional na Tomada de Decisões*. 5. ed. Rio de Janeiro: LTC, 2016.
+- Documentação: Flask, Plotly.js, Python `fractions`, SciPy (`linprog`, `milp`).
 
 ---
 
@@ -82,4 +125,8 @@ Tempo sugerido: 12–15 min no total.
 | Materiais, arquitetura e algoritmo | Raphael |
 | Telas e interface (demonstração) | Pedro |
 | Método gráfico | Victor |
-| Resultados, conclusão e teste ao vivo do professor | todos |
+| Resultados: Simplex e dual | Raphael |
+| Resultados: telas 03, 05 e 06 | Pedro |
+| Resultados: gráfico, inteiros e árvore | Victor |
+| Conclusão e referências | Sarah |
+| Teste ao vivo do professor | todos |
