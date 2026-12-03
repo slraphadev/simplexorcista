@@ -15,7 +15,8 @@ Prof. Lenir de Abreu Júnior.
 | Victor Pereira Galiza | Visualização |
 | Sarah Ribeiro Pereira | Design / Apresentação |
 
-Figma: https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
+Figma (design): https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
+Slides: https://www.figma.com/slides/MiMt5KsXeL9JFX2sLwtYiz
 
 ## Funcionalidades
 

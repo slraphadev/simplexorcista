@@ -43,5 +43,5 @@ protótipo e o sistema real usam a mesma identidade.
 - [x] Página **Componentes**: Botão (Primário/Secundário/Contorno), Aba (Ativa/Inativa/Em breve),
       Selo (Sucesso/Erro/Aviso/Neutro), Campo (Padrão/Erro/Somente leitura) e Barra superior.
 - [x] Página **Média fidelidade**: telas 01–06 a partir dos wireframes, com instâncias e protótipo navegável.
-- [ ] Revisão da Sarah: conferir hierarquia, espaçamentos e textos; ajustar o que achar necessário.
-- [ ] Converter painéis e tabelas em componentes (Cartão, Linha de tabela) na DC03.
+- [x] DC03: componentes Célula Simplex, Nó B&B, Indicador, Caixa de explicação e Rótulo de ramo; tokens `cor/pivo/*`.
+- [x] DC03: página **Média fidelidade · DC03** com as telas 03, 04, 05 e 06 revisadas.

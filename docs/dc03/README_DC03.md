@@ -16,7 +16,7 @@ Evolução em relação à DC02. Documento completo: `dc03_simplexorcista.pdf`
 | Victor | Pontos inteiros no gráfico (bônus) | Concluída | `feat/grafico-dc03` |
 | Victor | Arredondamento no gráfico e árvore do B&B | Concluída (`arvore.js`) | `feat/grafico-dc03` |
 | Sarah | Slides de resultados e conclusão | Concluída (`apresentacao/roteiro_slides.md`) | `feat/design-dc03` |
-| Sarah | Revisar a média fidelidade no Figma | Parcial: componentes no CSS; Figma pendente | `feat/design-dc03` |
+| Sarah | Revisar a média fidelidade no Figma | Concluída (componentes e página "Média fidelidade · DC03") | `feat/design-dc03` |
 
 ## Verificação
 
