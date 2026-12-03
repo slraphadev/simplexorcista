@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimplexOrcista — Tabela Simplex</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
+    <nav class="abas">
+      <a href="modelo.html">Modelo</a>
+      <a href="tabela.html">Tabela Simplex</a>
+      <a href="grafico.html">Gráfico</a>
+      <a href="inteiras.html">Inteiras</a>
+      <a href="dual.html">Dual &amp; Múltipla</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Tabela Simplex <span id="selo-status" class="selo"></span></h1>
+    <p class="sub" id="info"></p>
+    <div id="erros" class="erros"></div>
+
+    <div class="grade grade-2" id="conteudo" hidden>
+      <section class="cartao">
+        <div class="passos">
+          <button class="btn" id="ant" aria-label="tabela anterior">◀ Anterior</button>
+          <select id="lista" aria-label="escolher tabela"></select>
+          <button class="btn primario" id="prox" aria-label="próxima tabela">Próxima ▶</button>
+        </div>
+        <div class="rolagem"><table class="simplex" id="tabela"></table></div>
+        <div class="legenda">
+          <span class="chip col-pivo">coluna pivô (entra)</span>
+          <span class="chip linha-pivo">linha pivô (sai)</span>
+          <span class="chip pivo">elemento pivô</span>
+          <span class="chip razao min">menor razão</span>
+        </div>
+        <label class="alternar"><input type="checkbox" id="op-decimal"> Mostrar em decimais</label>
+        <label class="alternar"><input type="checkbox" id="op-todas"> Mostrar todas as tabelas de uma vez</label>
+      </section>
+
+      <aside>
+        <section class="cartao">
+          <h3 id="titulo-passo"></h3>
+          <p class="mensagem-iter" id="mensagem"></p>
+          <div id="bloco-ops">
+            <h3>Operações de linha</h3>
+            <ul class="ops" id="ops"></ul>
+          </div>
+        </section>
+        <section class="cartao">
+          <h3>Modelo</h3>
+          <div class="previa" id="modelo"></div>
+        </section>
+        <section class="cartao" id="bloco-solucao" hidden>
+          <h3>Leitura da tabela ótima</h3>
+          <div id="solucao"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="todas" hidden></section>
+  </main>
+
+  <script src="js/comum.js"></script>
+  <script src="js/tabela.js"></script>
+</body>
+</html>
