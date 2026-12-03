@@ -11,10 +11,10 @@
     <a class="marca" href="index.html">Simplex<span>Orcista</span></a>
     <nav class="abas">
       <a href="modelo.html" class="ativa">Modelo</a>
-      <a href="#" class="breve">Tabela Simplex</a>
-      <a href="grafico.html" id="aba-grafico">Gráfico</a>
-      <a href="#" class="breve">Inteiras</a>
-      <a href="#" class="breve">Dual &amp; Múltipla</a>
+      <a href="tabela.html">Tabela Simplex</a>
+      <a href="grafico.html">Gráfico</a>
+      <a href="inteiras.html">Inteiras</a>
+      <a href="dual.html">Dual &amp; Múltipla</a>
     </nav>
   </header>
 
@@ -61,7 +61,7 @@
           </div>
           <div class="opcoes">
             <label><input type="checkbox" id="op-inteira"> Calcular solução inteira</label>
-            <label><input type="checkbox" id="op-dual" disabled> Mostrar forma dual <small>(DC03)</small></label>
+            <label><input type="checkbox" id="op-dual"> Calcular a forma dual</label>
             <label><input type="checkbox" id="op-multipla" checked> Verificar solução múltipla</label>
           </div>
         </div>
@@ -87,11 +87,18 @@
       <h3 style="margin-top:18px">Tabela final <small class="sub" id="info-iter"></small></h3>
       <div style="overflow-x:auto"><table class="simplex" id="tabela-final"></table></div>
       <div id="bloco-inteira" hidden>
-        <h3 style="margin-top:18px">Solução inteira (Branch &amp; Bound)</h3>
+        <h3 style="margin-top:18px">Solução inteira</h3>
         <div id="inteira"></div>
       </div>
-      <div style="margin-top:18px; display:flex; gap:10px">
-        <a class="btn primario" href="grafico.html" id="btn-grafico">Ver solução gráfica</a>
+      <div id="bloco-dual" hidden>
+        <h3 style="margin-top:18px">Forma dual</h3>
+        <div id="dual"></div>
+      </div>
+      <div class="botoes-resultado">
+        <a class="btn primario" href="tabela.html">Tabelas passo a passo</a>
+        <a class="btn" href="grafico.html" id="btn-grafico">Solução gráfica</a>
+        <a class="btn" href="inteiras.html">Solução inteira</a>
+        <a class="btn" href="dual.html">Dual &amp; múltipla</a>
       </div>
     </section>
   </main>

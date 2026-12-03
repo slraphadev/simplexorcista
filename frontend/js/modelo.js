@@ -57,6 +57,7 @@ function aplicarModelo(m) {
   document.querySelector(`input[name=metodo][value=${m.metodo === "bigm" ? "bigm" : "duas_fases"}]`).checked = true;
   if (m.opcoes) {
     el("op-inteira").checked = !!m.opcoes.inteira;
+    el("op-dual").checked = !!m.opcoes.dual;
     el("op-multipla").checked = m.opcoes.multipla !== false;
   }
   montarGrade(n, r, { c: m.c.map(String), A: m.A.map((l) => l.map(String)), sinais: m.sinais, b: m.b.map(String) });
@@ -170,7 +171,8 @@ function mostrarResultado(r, modelo) {
     resumo += cartaoResumo("Valor ótimo", `Z* = ${r.solucao.z}`, `<div class="sub">≈ ${decimal(r.solucao.z)}</div>`);
     resumo += cartaoResumo("Solução", Object.entries(r.solucao.x).map(([k, v]) => `${k} = ${v}`).join("<br>"));
     const mult = modelo.opcoes.multipla && r.multiplas_solucoes
-      ? `<span class="selo aviso">Há soluções ótimas múltiplas</span><div class="sub" style="margin-top:6px">Não básica(s) com coef. 0 em Z: ${r.candidatas_entrada_multipla.join(", ")}</div>`
+      ? `<span class="selo aviso">Há soluções ótimas múltiplas</span><div class="sub" style="margin-top:6px">Não básica(s) com coef. 0 em Z: ${r.candidatas_entrada_multipla.join(", ")}</div>` +
+        (r.alternativas && r.alternativas.confirmada ? `<div class="sub">${r.alternativas.combinacao} · <a href="dual.html#multipla">ver vértices</a></div>` : "")
       : `<span class="sub">${modelo.opcoes.multipla ? "Solução ótima única" : "verificação desativada"}</span>`;
     resumo += cartaoResumo("Solução múltipla?", "", mult);
   } else {
@@ -187,17 +189,25 @@ function mostrarResultado(r, modelo) {
 
 function mostrarInteira(ri) {
   el("bloco-inteira").hidden = false;
+  const a = ri.arredondamento;
+  const arred = a && a.melhor
+    ? `<p>Arredondamento: <span class="selo ${ri.comparacao && ri.comparacao.arredondamento_otimo ? "ok" : "aviso"}">Z = ${a.melhor.z}</span> &nbsp; ${UI.pares(a.melhor.x)}</p>`
+    : `<p class="sub">Arredondamento: ${a ? a.mensagem : "—"}</p>`;
   if (!ri.solucao) {
-    el("inteira").innerHTML = `<span class="selo ruim">Sem solução inteira</span> <span class="sub">(${ri.n_nos} nós explorados)</span>`;
+    el("inteira").innerHTML = `<span class="selo ruim">Sem solução inteira</span> <span class="sub">(${ri.n_nos} nós explorados)</span>${arred}`;
     return;
   }
-  const x = Object.entries(ri.solucao.x).map(([k, v]) => `${k} = ${v}`).join(", ");
   el("inteira").innerHTML =
-    `<p><span class="selo ok">Z inteiro = ${ri.solucao.z}</span> &nbsp; ${x} &nbsp; <span class="sub">(${ri.n_nos} nós na árvore)</span></p>` +
-    `<details><summary>Ver nós do Branch &amp; Bound</summary><table class="simplex" style="margin-top:8px">
-      <tr><th>Nó</th><th>Pai</th><th>Restrições adicionadas</th><th>Z</th><th>Decisão</th></tr>` +
-    ri.nos.map((n) => `<tr><td>${n.id}</td><td>${n.pai ?? "—"}</td><td style="text-align:left">${n.restricoes.join(", ") || "relaxação linear"}</td>
-      <td>${n.z ?? "—"}</td><td style="text-align:left">${n.decisao}</td></tr>`).join("") + "</table></details>";
+    `<p>Branch &amp; Bound: <span class="selo ok">Z inteiro = ${ri.solucao.z}</span> &nbsp; ${UI.pares(ri.solucao.x)} &nbsp; <span class="sub">(${ri.n_nos} nós na árvore)</span></p>` +
+    arred + `<p><a href="inteiras.html">Ver a árvore e os candidatos do arredondamento →</a></p>`;
+}
+
+function mostrarDual(d) {
+  el("bloco-dual").hidden = false;
+  el("dual").innerHTML = d.y
+    ? `<p><span class="selo ${d.dualidade_forte ? "ok" : "aviso"}">W* = ${d.w}</span> &nbsp; ${UI.pares(d.y)}</p>
+       <p class="sub" style="margin:0">${d.mensagem} <a href="dual.html">Ver tabela dual →</a></p>`
+    : `<p class="sub">${d.mensagem} <a href="dual.html">Ver detalhes →</a></p>`;
 }
 
 async function resolverModelo() {
@@ -214,9 +224,11 @@ async function resolverModelo() {
     Armazem.salvarResultado({ chave: chaveModelo(modelo), r });
     mostrarResultado(r, modelo);
     el("bloco-inteira").hidden = true;
+    el("bloco-dual").hidden = true;
     if (modelo.opcoes.inteira && r.status === "otima") {
       mostrarInteira(await chamarApi("/api/inteira", modelo));
     }
+    if (modelo.opcoes.dual) mostrarDual(await chamarApi("/api/dual", modelo));
   } catch (e) {
     mostrarErros([e.message]);
   } finally {
@@ -254,10 +266,11 @@ el("btn-limpar").addEventListener("click", () => {
   mostrarErros([]);
   el("resultado").hidden = true;
 });
-el("aba-grafico").addEventListener("click", () => {
+// ao trocar de tela, leva junto o modelo digitado (se estiver válido)
+document.querySelectorAll(".abas a, .botoes-resultado a").forEach((a) => a.addEventListener("click", () => {
   const { modelo, erros } = lerFormulario();
   if (!erros.length) Armazem.salvarModelo(modelo);
-});
+}));
 
 // ------------------------------------------------------------ início
 (function iniciar() {
