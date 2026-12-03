@@ -8,12 +8,12 @@ Prof. Lenir de Abreu Júnior.
 
 ## Equipe
 
-| Integrante | Área de responsabilidade | Partes do sistema correspondentes |
-|---|---|---|
-| Raphael Sales Lopes *(responsável)* | Back-end / algoritmo; coordenação e documentação | `backend/`, `docs/` |
-| Pedro Henrique Soares Veloso | Front-end | telas 01, 02, 03, 05 e 06 (`frontend/*.html`, `comum.js`, `modelo.js`, `tabela.js`, `inteiras.js`, `dual.js`) |
-| Victor Pereira Galiza | Visualização | tela 04 e árvore do B&B (`grafico.html`, `geometria.js`, `grafico.js`, `arvore.js`) |
-| Sarah Ribeiro Pereira | Design / apresentação | Figma, identidade visual (`frontend/css/`) e slides (`apresentacao/`) |
+| Integrante | Área de responsabilidade |
+|---|---|
+| Raphael Sales Lopes | Back-end / Algoritmo; documentação e integração |
+| Pedro Henrique Soares Veloso | Front-end |
+| Victor Pereira Galiza | Visualização |
+| Sarah Ribeiro Pereira | Design / Apresentação |
 
 Figma: https://www.figma.com/design/If3VQSUqfkCOEkjFP9mk6y
 
@@ -76,13 +76,6 @@ frontend/       telas 01–06: index, modelo, tabela, grafico, inteiras, dual (H
 apresentacao/   roteiro dos slides e guia visual
 docs/           enunciado e documentos de cada Data de Controle (DC01, DC02, ...)
 ```
-
-## Fluxo de trabalho no GitHub
-
-- `main` é a versão estável; ninguém faz commit direto nela.
-- Cada tarefa em uma branch própria: `feat/<area>-<descricao>` (ex.: `feat/frontend-tela03`).
-- Ao terminar, abrir um **Pull Request** para `main` e pedir revisão de outro integrante.
-- Commits curtos e no presente: `feat: ...`, `fix: ...`, `docs: ...`, `test: ...`.
 
 ## Datas de controle
 
