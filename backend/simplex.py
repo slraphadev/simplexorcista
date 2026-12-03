@@ -20,10 +20,12 @@ O lado direito da linha Z é sempre o valor atual de Z.
 
 from __future__ import annotations
 
+import copy
 from fractions import Fraction
 from typing import Any
 
 MAX_ITERACOES = 200
+MAX_ALTERNATIVAS = 8      # vértices ótimos alternativos a enumerar (solução múltipla)
 
 
 # --------------------------------------------------------------------------
@@ -449,23 +451,139 @@ def _resolver_duas_fases(tab: Tabela, mod: dict, artificiais: list[int],
 
 
 # --------------------------------------------------------------------------
+# Soluções ótimas múltiplas (DC03)
+# --------------------------------------------------------------------------
+def _valores_decisao(tab: Tabela, nomes: list[str]) -> dict[str, Fraction]:
+    valores = {nome: Fraction(0) for nome in nomes}
+    for li, cj in enumerate(tab.base):
+        if tab.colunas[cj] in valores:
+            valores[tab.colunas[cj]] = tab.linhas[li][-1]
+    return valores
+
+
+def _candidatas_multipla(tab: Tabela) -> list[int]:
+    """Não básicas (não artificiais) com coeficiente zero na linha Z ótima."""
+    return [j for j in range(tab.ncol)
+            if j not in tab.base and tab.tipos[j] != "artificial" and tab.z[j].sinal() == 0]
+
+
+def _ponto(valores: dict[str, Fraction]) -> dict:
+    return {
+        "x": {k: formatar(v) for k, v in valores.items()},
+        "x_decimal": {k: float(v) for k, v in valores.items()},
+    }
+
+
+def solucoes_alternativas(tab: Tabela, nomes: list[str]) -> dict:
+    """
+    A partir da tabela ótima, pivoteia nas não básicas de custo reduzido zero
+    para encontrar os outros vértices ótimos (busca em largura nas bases ótimas).
+    Se uma dessas colunas não tem elemento positivo, o conjunto ótimo é
+    ilimitado: registra o raio  x = ponto + t * direção, t >= 0.
+
+    Toda solução ótima é combinação convexa dos vértices encontrados
+    (mais t * direção, se houver raio).
+    """
+    x0 = _valores_decisao(tab, nomes)
+    vertices = [{**_ponto(x0), "base": [tab.colunas[j] for j in tab.base],
+                 "pivo": None, "tabela": tab.retrato()}]
+    vistos_x = [x0]
+    bases_vistas = {tuple(sorted(tab.base))}
+    raio = None
+    fila = [tab]
+
+    while fila and len(vertices) < MAX_ALTERNATIVAS:
+        t = fila.pop(0)
+        for cj in _candidatas_multipla(t):
+            li, razoes = _teste_razao(t, cj, bland=False)
+            if li is None:
+                if raio is None:
+                    direcao = {nome: Fraction(0) for nome in nomes}
+                    if t.colunas[cj] in direcao:
+                        direcao[t.colunas[cj]] = Fraction(1)
+                    for i, bj in enumerate(t.base):
+                        if t.colunas[bj] in direcao:
+                            direcao[t.colunas[bj]] = -t.linhas[i][cj]
+                    if any(v != 0 for v in direcao.values()):
+                        raio = {"ponto": _ponto(_valores_decisao(t, nomes))["x"],
+                                "direcao": {k: formatar(v) for k, v in direcao.items()},
+                                "entra": t.colunas[cj]}
+                continue
+            antes = t.retrato()
+            antes.update(entra=t.colunas[cj], sai=t.colunas[t.base[li]], razoes=razoes,
+                         pivo={"linha": li, "coluna": cj, "valor": formatar(t.linhas[li][cj])})
+            t2 = copy.deepcopy(t)
+            t2.pivotear(li, cj)
+            chave = tuple(sorted(t2.base))
+            if chave in bases_vistas:
+                continue
+            bases_vistas.add(chave)
+            fila.append(t2)
+            x2 = _valores_decisao(t2, nomes)
+            if x2 in vistos_x:
+                continue        # pivô degenerado: mesma solução, outra base
+            vistos_x.append(x2)
+            vertices.append({**_ponto(x2), "base": [t2.colunas[j] for j in t2.base],
+                             "pivo": antes, "tabela": t2.retrato()})
+            if len(vertices) >= MAX_ALTERNATIVAS:
+                break
+
+    rotulos = [chr(ord("A") + k) for k in range(len(vertices))]
+    for v, r in zip(vertices, rotulos):
+        v["rotulo"] = r
+    if len(vertices) >= 2:
+        lambdas = ", ".join(f"λ{k + 1}" for k in range(len(vertices)))
+        combinacao = (" + ".join(f"λ{k + 1}·{r}" for k, r in enumerate(rotulos)) +
+                      f",  com {lambdas} ≥ 0 e soma = 1")
+        if len(vertices) == 2:
+            combinacao = "x = λ·A + (1 − λ)·B,  0 ≤ λ ≤ 1"
+    else:
+        combinacao = "x = A"
+    if raio:
+        combinacao += "  +  t·d,  t ≥ 0"
+
+    # exemplo: ponto médio entre os dois primeiros vértices (ou A + d)
+    exemplo = None
+    if len(vertices) >= 2:
+        meio = {k: (vistos_x[0][k] + vistos_x[1][k]) / 2 for k in nomes}
+        exemplo = {"descricao": "λ = 1/2 (ponto médio entre A e B)", **_ponto(meio)}
+    elif raio:
+        p = {k: vistos_x[0][k] + frac(raio["direcao"][k]) for k in nomes}
+        exemplo = {"descricao": "t = 1 (A + d)", **_ponto(p)}
+
+    return {
+        "vertices": vertices,
+        "raio": raio,
+        "combinacao": combinacao,
+        "exemplo": exemplo,
+        "confirmada": len(vertices) >= 2 or raio is not None,
+    }
+
+
+# --------------------------------------------------------------------------
 # Função pública
 # --------------------------------------------------------------------------
-def resolver(modelo: dict) -> dict:
+def resolver_tabela(modelo: dict) -> tuple[str, Tabela, list[dict], dict]:
+    """Resolve e devolve (status, tabela final, iterações, modelo normalizado)."""
+    mod = validar_modelo(modelo)
+    tab, artificiais = montar_tabela(mod)
+    iteracoes: list[dict] = []
+    if artificiais and mod["metodo"] == "bigm":
+        status = _resolver_bigm(tab, mod, iteracoes)
+    else:  # Duas Fases (sem artificiais, vira o Simplex direto)
+        status = _resolver_duas_fases(tab, mod, artificiais, iteracoes)
+    return status, tab, iteracoes, mod
+
+
+def resolver(modelo: dict, alternativas: bool = True) -> dict:
     """
     Resolve o modelo e devolve um dicionário serializável em JSON:
       status: 'otima' | 'ilimitada' | 'inviavel'
       iteracoes: lista de tabelas com entra/sai/pivô/razões
       solucao: valores das variáveis de decisão e de Z (quando ótima)
+      alternativas: vértices ótimos alternativos (quando há solução múltipla)
     """
-    mod = validar_modelo(modelo)
-    tab, artificiais = montar_tabela(mod)
-    iteracoes: list[dict] = []
-
-    if artificiais and mod["metodo"] == "bigm":
-        status = _resolver_bigm(tab, mod, iteracoes)
-    else:  # Duas Fases (sem artificiais, vira o Simplex direto)
-        status = _resolver_duas_fases(tab, mod, artificiais, iteracoes)
+    status, tab, iteracoes, mod = resolver_tabela(modelo)
 
     saida: dict[str, Any] = {
         "status": status,
@@ -489,14 +607,15 @@ def resolver(modelo: dict) -> dict:
             "base": [tab.colunas[j] for j in tab.base],
         }
         # solução múltipla: variável não básica (não artificial) com coeficiente 0 na linha Z
-        nao_basicas_zero = [tab.colunas[j] for j in range(tab.ncol)
-                            if j not in tab.base and tab.tipos[j] != "artificial"
-                            and tab.z[j].sinal() == 0]
+        nao_basicas_zero = [tab.colunas[j] for j in _candidatas_multipla(tab)]
         saida["multiplas_solucoes"] = bool(nao_basicas_zero)
         saida["candidatas_entrada_multipla"] = nao_basicas_zero
+        saida["alternativas"] = (solucoes_alternativas(tab, mod["nomes"])
+                                 if nao_basicas_zero and alternativas else None)
     else:
         saida["solucao"] = None
         saida["multiplas_solucoes"] = False
+        saida["alternativas"] = None
 
     saida["mensagem"] = {
         "otima": "Solução ótima encontrada.",
